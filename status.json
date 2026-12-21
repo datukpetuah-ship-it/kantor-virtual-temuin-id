@@ -1,1 +1,68 @@
-{"divisions": [{"activity": "Jaga antrean koordinasi", "color": "#EC4899", "id": "maya", "name": "Maya", "role": "Chief of Staff", "status": "santai", "teams": 2}, {"activity": "Mantau semua divisi", "color": "#FF7900", "id": "umar", "name": "Umar", "role": "CEO", "status": "santai", "teams": 16}, {"activity": "Nunggu jadwal produksi berikutnya", "color": "#9F1239", "id": "dian", "name": "Dian", "role": "Divisi Dian", "status": "santai", "teams": 2}, {"activity": "Nunggu slot tayang berikutnya", "color": "#EF4444", "id": "flip", "name": "Flip", "role": "Flip the Tag", "status": "santai", "teams": 10}, {"activity": "Nunggu hasil review campaign", "color": "#06B6D4", "id": "ines", "name": "Ines", "role": "Temuin Insight", "status": "santai", "teams": 5}, {"activity": "Nunggu slot bab malam", "color": "#8B5CF6", "id": "novel", "name": "Novel", "role": "Divisi Novel", "status": "santai", "teams": 3}, {"activity": "Upgrade skill editing CapCut", "color": "#EAB308", "id": "pandir", "name": "Pandir", "role": "Kreator CapCut", "status": "belajar", "teams": 0}], "updated_at": "2026-12-21T21:07:00+07:00"}
+{
+  "divisions": [
+    {
+      "activity": "Koordinasi divisi, lagi santai",
+      "color": "#EC4899",
+      "id": "maya",
+      "name": "Maya",
+      "role": "Chief of Staff",
+      "status": "santai",
+      "teams": 2
+    },
+    {
+      "activity": "Benahi karakter kantor virtual jadi chibi halus",
+      "color": "#FF7900",
+      "id": "umar",
+      "name": "Umar",
+      "role": "CEO",
+      "status": "kerja",
+      "teams": 16
+    },
+    {
+      "activity": "Nunggu jadwal produksi berikutnya",
+      "color": "#9F1239",
+      "id": "dian",
+      "name": "Dian",
+      "role": "Divisi Dian",
+      "status": "santai",
+      "teams": 2
+    },
+    {
+      "activity": "Slot tayang malam sudah lewat, nunggu cek berikutnya",
+      "color": "#EF4444",
+      "id": "flip",
+      "name": "Flip",
+      "role": "Flip the Tag",
+      "status": "santai",
+      "teams": 10
+    },
+    {
+      "activity": "Nunggu hasil review campaign",
+      "color": "#06B6D4",
+      "id": "ines",
+      "name": "Ines",
+      "role": "Temuin Insight",
+      "status": "santai",
+      "teams": 5
+    },
+    {
+      "activity": "Bab malam sudah tayang, jatah hari ini beres",
+      "color": "#8B5CF6",
+      "id": "novel",
+      "name": "Novel",
+      "role": "Divisi Novel",
+      "status": "santai",
+      "teams": 3
+    },
+    {
+      "activity": "Upgrade skill editing CapCut",
+      "color": "#EAB308",
+      "id": "pandir",
+      "name": "Pandir",
+      "role": "Kreator CapCut",
+      "status": "belajar",
+      "teams": 0
+    }
+  ],
+  "updated_at": "2026-12-21T21:25:00+07:00"
+}
