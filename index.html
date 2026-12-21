@@ -84,7 +84,7 @@ const DIVS=[
 {id:'pandir',name:'Pandir',role:'Kreator CapCut',color:0xEAB308,css:'#EAB308',teams:0,hair:'hood',hairC:0xEAB308,skin:0xe8b088},
 {id:'gita',name:'Gita',role:'Divisi GitHub',color:0x7c3aed,css:'#7c3aed',teams:5,hair:'long',hairC:0x1f2937,skin:0xf2c49b},
 {id:'rizki',name:'Rizki',role:'Operasional & Keuangan',color:0x14532D,css:'#14532D',teams:2,hair:'short',hairC:0x2b2118,skin:0xeec39a}];
-let statusData={};DIVS.forEach(d=>statusData[d.id]={status:'santai',activity:'Lagi santai di kantor'});
+let statusData={},statusLoaded=false;DIVS.forEach(d=>statusData[d.id]={status:'santai',activity:'Lagi santai di kantor'});
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -167,7 +167,7 @@ const scr=canvasTex(vert?160:256,vert?256:160,()=>{});scr.div=div;scr.kind=kind|
 const p=new THREE.Mesh(new THREE.PlaneGeometry(wdt-.1,hgt-.1),new THREE.MeshBasicMaterial({map:scr.tex}));
 p.position.set(0,vert?.62:.45,.045);g.add(p);screens.push(scr);return g}
 function drawScreen(s,dt){s.t+=dt;const g=s.g,w=s.cv.width,h=s.cv.height;const st=statusData[s.div.id].status;
-const seated=typeof byId!=='undefined'&&byId[s.div.id]&&byId[s.div.id].act==='kerja'&&byId[s.div.id].mode!=='walk';
+const seated=typeof byId!=='undefined'&&byId[s.div.id]&&byId[s.div.id].act==='kerja'&&byId[s.div.id].mode!=='walk'&&typeof atDesk==='function'&&atDesk(byId[s.div.id]);
 if(st==='santai'||!seated){g.fillStyle='#000000';g.fillRect(0,0,w,h);
 if(logoImg.complete&&logoImg.naturalWidth){const iw=w*.9,ih=iw*logoImg.naturalHeight/logoImg.naturalWidth;g.drawImage(logoImg,(w-iw)/2,(h-ih)/2,iw,ih)}
 else{g.fillStyle='#fff';g.font='900 '+(w<200?22:30)+'px system-ui';g.textAlign='center';g.fillText('Temuin Insight',w/2,h/2)}
@@ -517,6 +517,8 @@ return{div,g,body,armL,armR,legL,legR,label,bubble,ring,mode:'idle',target:null,
 spotTimer:2+Math.random()*6,act:'santai',bubbleT:0,face:0}}
 const people=DIVS.map(makePerson);
 const byId={};people.forEach(p=>byId[p.div.id]=p);
+function atDesk(p){const seat=desks[p.div.id].seat;return Math.hypot(p.g.position.x-seat.x,p.g.position.z-seat.z)<.55}
+function headingDesk(p){return !!(p.target&&p.target.act==='kerja')}
 /* --- Uji karakter GLB/glTF skeletal (satu karakter: Gita) ---
    Karakter prosedural lama tidak dihapus: ia tetap tampil sampai model
    berhasil dimuat, dan kembali tampil bila muat gagal / ?glb=off.
@@ -527,7 +529,7 @@ const glbEnabled=new URLSearchParams(location.search).get('glb')!=='off';
 window.__kantorStats={glb:false,glbCount:0,calls:0,triangles:0};
 function glbDesired(p){
 if(p.mode==='walk')return'walking';
-if(p.act==='kerja')return'typing';
+if(p.act==='kerja'&&atDesk(p))return'typing';/* sibuk tapi belum di meja: bukan typing/duduk santai di sofa */
 if(p.sitSeat||p.act==='sofa'||p.act==='baca')return'sitting';/* hp: duduk hanya bila spot-nya duduk (sitSeat), berdiri tetap idle */
 return'idle'}
 function updateGLB(p,dt){
@@ -697,7 +699,7 @@ function makeCat(name,c1,c2){
   const label=labelSprite(name,isBara?'#f2c14e':'#bcd6f2');
   label.scale.set(1.25,.33,1);label.position.y=1.25;g.add(label);
   const zzz=labelSprite('z z z','#9fd3f2');
-  zzz.scale.set(.9,.24,1);zzz.position.set(.5,1.15,0);zzz.material.opacity=0;g.add(zzz);
+  zzz.scale.set(.9,.24,1);zzz.position.set(.35,1.15,0);zzz.material.opacity=0;g.add(zzz);
 
   b.scale.set(1.05,.72,1.10); /* pose awal tidur meringkuk, tanpa lompatan visual */
   return{name,g,b,tail,label,zzz,mode:'sleep',t:3+Math.random()*8,target:null,
@@ -712,7 +714,7 @@ function makeCat(name,c1,c2){
 
 
 const cats=[makeCat('Bara',0xf59e0b,0xb45309),makeCat('Embun',0x9aa7b8,0x64748b)];
-cats[0].g.position.set(-8.7,1.95,5.9);cats[1].g.position.set(-6.2,.22,6.6);
+cats[0].g.position.set(-6.8,0,6.5);cats[1].g.position.set(-5.9,0,5.8);/* kucing selalu di lantai (y=0), bukan di cat tree */
 /* spot aktivitas santai (satu orang satu tempat) */
 const spots=[
 {x:-.15,z:4.55,ry:Math.PI,act:'sofa',sit:1,apx:-1.85,apz:3.35,say:'Duduk santai dulu…'},
@@ -803,17 +805,19 @@ p.path=findPath(p.g.position.x,p.g.position.z,ax,az);
 if(p.sitSeat&&p.seatApproach)p.path.unshift({x:p.seatApproach.x,z:p.seatApproach.z,seat:true});
 p.path.push({x:s.x,z:s.z,seat:true});p.mode='walk'}
 function assign(p){const st=statusData[p.div.id].status;
-if(st==='kerja'||st==='belajar'){if(p.act!=='kerja')goDesk(p)}
+if(st==='kerja'||st==='belajar'){if(!headingDesk(p)&&!(p.act==='kerja'&&p.mode!=='walk'&&atDesk(p)))goDesk(p);return}
 else{const taken=people.filter(q=>q!==p&&q.target).map(q=>q.target.x+','+q.target.z);
 let free=spots.filter(s=>(!s.reservedBy||s.reservedBy===p)&&!taken.includes(s.x+','+s.z)&&
 people.every(q=>q===p||Math.hypot(q.g.position.x-s.x,q.g.position.z-s.z)>1.9));
 if(!free.length)free=spots.filter(s=>(!s.reservedBy||s.reservedBy===p)&&!taken.includes(s.x+','+s.z));
 gotoSpot(p,free[Math.floor(Math.random()*free.length)]||spots[0])}}
-people.forEach((p,i)=>{const d=desks[p.div.id];p.g.position.set(d.seat.x,0,d.seat.z);p.g.rotation.y=d.ry+Math.PI;p.act='kerja'});
+people.forEach((p,i)=>{const d=desks[p.div.id];p.g.position.set(d.seat.x,0,d.seat.z);p.g.rotation.y=d.ry+Math.PI;p.face=d.ry+Math.PI;p.act='kerja'});/* face wajib sama: kalau tidak, idle memutar badan menjauhi monitor */
 function updatePerson(p,dt,t){p.phase+=dt*(p.mode==='walk'?3.5+(p.speed||0)*3.4:2.2);
 const st=statusData[p.div.id].status;
-if((st==='kerja'||st==='belajar')&&p.act!=='kerja'&&p.mode!=='walk')goDesk(p);
-if(st==='santai'&&p.act==='kerja'&&p.mode!=='walk'){p.act='santai';assign(p)}
+if(statusLoaded){const busy=st==='kerja'||st==='belajar';
+if(busy&&!headingDesk(p)&&!(p.act==='kerja'&&p.mode!=='walk'&&atDesk(p)))goDesk(p);
+else if(!busy&&(headingDesk(p)||(p.act==='kerja'&&p.mode!=='walk'))){p.act='santai';assign(p)}
+if(busy&&p.act==='kerja'&&p.mode!=='walk'&&atDesk(p))p.face=desks[p.div.id].ry+Math.PI}
 if(p.mode==='walk'&&p.target){
 if(!p.path||!p.path.length)p.path=[{x:p.target.x,z:p.target.z}];
 const wp=p.path[0],dx=wp.x-p.g.position.x,dz=wp.z-p.g.position.z,dist=Math.hypot(dx,dz);
@@ -889,17 +893,17 @@ else if(p.act==='peregangan'){p.armL.rotation.x=-2.7+Math.sin(t*1.6)*.3;p.armR.r
 p.body.rotation.z=Math.sin(t*1.6)*.12}
 else{p.armL.rotation.x=Math.sin(t*1.7+p.phase)*.12;p.armR.rotation.x=-Math.sin(t*1.7+p.phase)*.12;
 p.body.rotation.x=breathe;p.body.rotation.z=0}
-if(p.act!=='kerja'){p.spotTimer-=dt;if(p.spotTimer<=0)assign(p)}}
+if(p.act!=='kerja'&&statusLoaded){p.spotTimer-=dt;if(p.spotTimer<=0)assign(p)}}
 if(p.bubbleT>0){p.bubbleT-=dt;if(p.bubbleT<=0)p.bubble.material.opacity=0}
 p.label.material.opacity=1}
 /* pose & perilaku kucing Persia (definisi wajib updateCat) */
 const _catPoses={
 sleep:{sx:1.05,sy:.72,sz:1.10,by:0,bry:.32,brz:0,hx:-.10,hyy:-.16,headY:-.85,headZ:-.25,tailY:2.05,tailZ:.05,eye:.04,foldF:1,foldH:1,legRotF:.6,legRotH:.6},
 loaf:{sx:1.02,sy:.78,sz:1.08,by:0,bry:0,brz:0,hx:0,hyy:-.08,headY:0,headZ:0,tailY:1.7,tailZ:0,eye:.55,foldF:1,foldH:1,legRotF:.55,legRotH:.55},
-groom:{sx:1,sy:.9,sz:1.02,by:.05,bry:0,brz:.12,hx:.02,hyy:-.05,headY:-.3,headZ:-.35,tailY:1.4,tailZ:.1,eye:.5,foldF:.35,foldH:1,legRotF:-.7,legRotH:.55},
+groom:{sx:1,sy:.9,sz:1.02,by:.02,bry:0,brz:.12,hx:.02,hyy:-.05,headY:-.3,headZ:-.35,tailY:1.4,tailZ:.1,eye:.5,foldF:.35,foldH:1,legRotF:-.7,legRotH:.55},
 stretch:{sx:1.18,sy:.8,sz:.95,by:.02,bry:0,brz:-.18,hx:.08,hyy:-.18,headY:0,headZ:.25,tailY:0,tailZ:.5,eye:.35,foldF:0,foldH:.2,legRotF:-.9,legRotH:.35},
-watch:{sx:1,sy:.95,sz:1,by:.08,bry:0,brz:0,hx:.03,hyy:0,headY:0,headZ:.05,tailY:1.2,tailZ:.15,eye:1,foldF:.15,foldH:1,legRotF:.1,legRotH:.55},
-walk:{sx:1,sy:.95,sz:.98,by:.08,bry:0,brz:0,hx:.04,hyy:0,headY:0,headZ:0,tailY:0,tailZ:.45,eye:.9,foldF:0,foldH:0,legRotF:0,legRotH:0}};
+watch:{sx:1,sy:.95,sz:1,by:.03,bry:0,brz:0,hx:.03,hyy:0,headY:0,headZ:.05,tailY:1.2,tailZ:.15,eye:1,foldF:.15,foldH:1,legRotF:.1,legRotH:.55},
+walk:{sx:1,sy:.95,sz:.98,by:.03,bry:0,brz:0,hx:.04,hyy:0,headY:0,headZ:0,tailY:0,tailZ:.45,eye:.9,foldF:0,foldH:0,legRotF:0,legRotH:0}};
 function _catPick(c,opts){const tot=opts.reduce((a,o)=>a+o[1],0);let r=Math.random()*tot,pick=opts[0];
 for(const o of opts){r-=o[1];if(r<=0){pick=o;break}}
 c.mode=pick[0];c.t=pick[2]+Math.random()*(pick[3]-pick[2]);
@@ -909,6 +913,8 @@ _catPick(c,bara?[['sleep',3,14,30],['loaf',2,10,20],['walk',2,8,16],['groom',1,6
 :[['watch',3,10,22],['walk',2,8,16],['loaf',2,10,20],['groom',2,6,12],['sleep',1,12,24],['stretch',1,4,7]])}
 function updateCat(c,dt,t){
   const u=c._;if(!u)return; /* pasangan makeCat baru wajib; jangan rusak loop */
+  c.g.position.y=0; /* kucing SELALU di lantai: jalan/tidur/loaf/groom/makan/main, tidak melayang */
+  c.label.position.set(0,1.25,0); /* label nama nempel badan, tidak tertinggal di koordinat lama */
   c.t-=dt;
   const dtc=Math.min(dt,.05); /* pose/gerak aman dari lonjakan dt sesudah tab tidur */
 
@@ -943,7 +949,7 @@ function updateCat(c,dt,t){
     tailY+=Math.sin(t*.9+c.phase)*.05;
     c.zzz.material.opacity+=(.9-c.zzz.material.opacity)*k;
     c.zzz.position.y=1.15+Math.sin(t*1.2+c.phase)*.06;
-    c.zzz.position.x=.5+Math.sin(t*.8+c.phase)*.05;
+    c.zzz.position.x=.35+Math.sin(t*.8+c.phase)*.05;
   }else{
     c.zzz.material.opacity+=(0-c.zzz.material.opacity)*k;
     if(c.mode==='loaf'){           /* loaf: kaki terlipat, ekor melingkar, tatap lambat */
@@ -963,7 +969,7 @@ function updateCat(c,dt,t){
       tailY+=Math.sin(t*3.2+c.phase)*.22;
       tailZ+=Math.sin(t*3.2+c.phase)*.08;
       headY+=Math.sin(u.walkPhase)*.06;
-      bob=Math.abs(Math.sin(u.walkPhase))*.045;
+      bob=Math.abs(Math.sin(u.walkPhase))*.03;
     }
   }
 
@@ -1118,7 +1124,7 @@ document.getElementById('statusline').innerHTML=
 if(j.updated_at){const u=new Date(j.updated_at);
 document.getElementById('updated').textContent='Status diperbarui '+String(u.getHours()).padStart(2,'0')+'.'+String(u.getMinutes()).padStart(2,'0')+' WIB'}
 window.__kantorStats.statusSource=j.source;
-drawPres();drawBoard();placeControls();if(selected)select(selected)}catch(e){}}
+drawPres();drawBoard();placeControls();if(selected)select(selected)}catch(e){}finally{statusLoaded=true}}
 loadStatus();setInterval(loadStatus,45000);fmtClock();setInterval(fmtClock,10000);
 /* kamera: putar/geser/zoom/otomatis/reset/fokus tracking */
 let az=.62,pol=1.02,dist=27,target=new THREE.Vector3(0,1.6,0),mode='rotate',auto=false,night=false;
