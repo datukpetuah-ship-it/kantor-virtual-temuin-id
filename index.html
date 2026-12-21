@@ -399,20 +399,14 @@ c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;c.b.position.y=Math.abs(Math.sin(t*10
 function drawPres(){const g=pres.g,w=640,h=400;const counts={kerja:0,belajar:0,santai:0};
 DIVS.forEach(d=>counts[statusData[d.id].status]++);
 g.fillStyle='#10243E';g.fillRect(0,0,w,h);g.fillStyle='#FF7900';g.fillRect(0,0,w,14);
-if(pres.slide===3){g.fillStyle='#fff';g.font='800 40px system-ui';g.textAlign='left';
-g.fillText('Datuk mengarahkan tim',36,72);
-g.font='italic 30px system-ui';g.fillStyle='#ffd9ad';g.fillText('Maya mengawal meeting',36,118);
-if(fImg.complete&&fImg.naturalWidth)g.drawImage(fImg,60,140,170,227);
-g.fillStyle='#EC4899';g.beginPath();g.arc(330,205,52,0,7);g.fill();
-g.fillStyle='#f2c49b';g.beginPath();g.arc(330,198,40,0,7);g.fill();
-g.fillStyle='#2b1a12';g.beginPath();g.arc(330,178,42,Math.PI,0);g.fill();g.fillRect(288,178,16,95);g.fillRect(356,178,16,95);
-g.fillStyle='#1a1a1a';g.beginPath();g.arc(316,200,5,0,7);g.arc(344,200,5,0,7);g.fill();
-g.strokeStyle='#8a4b3a';g.lineWidth=4;g.beginPath();g.arc(330,212,14,.3,Math.PI-.3);g.stroke();
-g.fillStyle='#EC4899';g.fillRect(282,248,96,120);
-g.fillStyle='#fff';g.fillRect(352,268,64,86);g.fillStyle='#FF7900';g.fillRect(352,268,64,16);
-g.fillStyle='#dbe7f5';g.font='26px system-ui';
-g.fillText('7 divisi · 38 tim',440,220);g.fillText(counts.kerja+' sibuk',440,262);
-g.fillText(counts.belajar+' upgrade skill',440,304);g.fillText(counts.santai+' santai',440,346)}
+if(pres.slide===3){g.fillStyle='#fff';g.font='800 42px system-ui';g.textAlign='left';
+g.fillText('Rapat Koordinasi',300,86);
+g.font='italic 30px system-ui';g.fillStyle='#ffd9ad';g.fillText('Dipimpin langsung oleh Datuk',300,132);
+if(fImg.complete&&fImg.naturalWidth)g.drawImage(fImg,44,36,210,280);
+g.strokeStyle='#FF7900';g.lineWidth=6;g.strokeRect(44,36,210,280);
+g.fillStyle='#dbe7f5';g.font='28px system-ui';
+g.fillText('7 divisi · 38 tim',300,208);g.fillText(counts.kerja+' sibuk',300,256);
+g.fillText(counts.belajar+' upgrade skill',300,304);g.fillText(counts.santai+' santai',300,352)}
 else{const titles=['Ringkasan divisi','Lagi sibuk & upgrade skill','Lagi santai'];
 g.fillStyle='#fff';g.font='800 42px system-ui';g.textAlign='left';g.fillText(titles[pres.slide],36,74);
 g.fillStyle='#FF7900';g.font='700 30px system-ui';
