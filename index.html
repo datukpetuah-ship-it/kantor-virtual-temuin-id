@@ -39,7 +39,7 @@ html,body{height:100%;overflow:hidden;background:#0b1e3a}
 <div class="panel" id="topbar">
 <div><h1>TEMUIN.ID</h1><div class="sub">Kantor Virtual</div></div>
 <div class="row" id="clock">—</div>
-<div class="row" id="counts">7 divisi · total 38 tim</div>
+<div class="row" id="counts">8 divisi · total 40 tim</div>
 <div class="row" id="statusline">Memuat status…</div>
 <div class="row" id="updated" style="opacity:.75"></div>
 <div id="pub">Versi publik · lihat saja</div>
@@ -70,7 +70,8 @@ const DIVS=[
 {id:'flip',name:'Flip',role:'Flip the Tag',color:0xEF4444,css:'#EF4444',teams:10,hair:'cap',hairC:0x0f766e,skin:0xe8b088},
 {id:'ines',name:'Ines',role:'Temuin Insight',color:0x06B6D4,css:'#06B6D4',teams:5,hair:'long',hairC:0x3b2314,skin:0xf6cfa8},
 {id:'novel',name:'Novel',role:'Divisi Novel',color:0x8B5CF6,css:'#8B5CF6',teams:3,hair:'short',hairC:0x222222,skin:0xeab98f,glasses:1},
-{id:'pandir',name:'Pandir',role:'Kreator CapCut',color:0xEAB308,css:'#EAB308',teams:0,hair:'hood',hairC:0xEAB308,skin:0xe8b088}];
+{id:'pandir',name:'Pandir',role:'Kreator CapCut',color:0xEAB308,css:'#EAB308',teams:0,hair:'hood',hairC:0xEAB308,skin:0xe8b088},
+{id:'gita',name:'Gita',role:'Divisi GitHub',color:0x2ea043,css:'#2ea043',teams:2,hair:'long',hairC:0x1f2937,skin:0xf2c49b}];
 let statusData={};DIVS.forEach(d=>statusData[d.id]={status:'santai',activity:'Lagi santai di kantor'});
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
@@ -200,6 +201,8 @@ desk(DIVS[0],-6.9,-5.2,0,true);desk(DIVS[1],-3.9,-5.2,0,true);
 desk(DIVS[2],.6,-5.9,0);desk(DIVS[3],3.6,-5.9,0);desk(DIVS[4],6.6,-5.9,0);desk(DIVS[5],9.4,-5.9,0);
 /* pandir di dinding kiri */
 desk(DIVS[6],-9.5,.2,Math.PI/2);
+/* gita divisi github di dinding kanan */
+desk(DIVS[7],9.5,-2.8,-Math.PI/2);
 /* rak buku */
 (function(){const g=new THREE.Group();g.position.set(-10.35,0,-4.6);g.rotation.y=Math.PI/2;scene.add(g);
 box(3.4,3.6,.5,0x8a5a2b,0,1.8,-.1,g);
@@ -340,7 +343,7 @@ const obstacles=[
 {x:-6.9,z:-5.2,w:2.7,d:1.5},{x:-3.9,z:-5.2,w:2.7,d:1.5},{x:.6,z:-5.9,w:2.7,d:1.5},{x:3.6,z:-5.9,w:2.7,d:1.5},
 {x:6.6,z:-5.9,w:2.7,d:1.5},{x:9.4,z:-5.9,w:2.7,d:1.5},{x:-9.5,z:.2,w:1.6,d:2.7},{x:.5,z:4.6,w:3.5,d:1.6},
 {x:7.6,z:3.4,w:1.6,d:3.5},{x:9.2,z:1.4,w:2.9,d:2.6},{x:-10.2,z:-4.6,w:1.1,d:3.6},{x:-8.7,z:5.9,w:2.2,d:1.8},
-{x:.5,z:3.1,w:2.1,d:1.2},{x:-9.9,z:6.6,w:1,d:1},{x:10.1,z:-6.5,w:1,d:1},{x:-2.2,z:6.7,w:.9,d:.9},{x:10.2,z:6.4,w:.9,d:.9}];
+{x:.5,z:3.1,w:2.1,d:1.2},{x:-9.9,z:6.6,w:1,d:1},{x:10.1,z:-6.5,w:1,d:1},{x:-2.2,z:6.7,w:.9,d:.9},{x:10.2,z:6.4,w:.9,d:.9},{x:9.5,z:-2.8,w:1.6,d:2.7}];
 const RAD=.46;
 function blocked(x,z,pad){pad=pad==null?RAD:pad;
 if(x<-10.3||x>10.3||z<-6.9||z>6.9)return true;
@@ -449,18 +452,18 @@ g.font='italic 30px system-ui';g.fillStyle='#ffd9ad';g.fillText('Dipimpin langsu
 if(fImg.complete&&fImg.naturalWidth)g.drawImage(fImg,44,36,210,280);
 g.strokeStyle='#FF7900';g.lineWidth=6;g.strokeRect(44,36,210,280);
 g.fillStyle='#dbe7f5';g.font='28px system-ui';
-g.fillText('7 divisi · 38 tim',300,208);g.fillText(counts.kerja+' sibuk',300,256);
+g.fillText('8 divisi · 40 tim',300,208);g.fillText(counts.kerja+' sibuk',300,256);
 g.fillText(counts.belajar+' upgrade skill',300,304);g.fillText(counts.santai+' santai',300,352)}
 else{const titles=['Ringkasan divisi','Lagi sibuk & upgrade skill','Lagi santai'];
 g.fillStyle='#fff';g.font='800 42px system-ui';g.textAlign='left';g.fillText(titles[pres.slide],36,74);
 g.fillStyle='#FF7900';g.font='700 30px system-ui';
-g.fillText('7 divisi · 38 tim · '+counts.kerja+' sibuk · '+counts.belajar+' upgrade · '+counts.santai+' santai',36,122);
-let y=178;DIVS.forEach(d=>{const s=statusData[d.id].status;
+g.fillText('8 divisi · 40 tim · '+counts.kerja+' sibuk · '+counts.belajar+' upgrade · '+counts.santai+' santai',36,122);
+let y=168;DIVS.forEach(d=>{const s=statusData[d.id].status;
 if(pres.slide===1&&s==='santai')return;if(pres.slide===2&&s!=='santai')return;
 g.fillStyle=d.css;g.beginPath();g.arc(58,y-10,13,0,7);g.fill();
 g.fillStyle='#fff';g.font='700 31px system-ui';g.fillText(d.name,86,y);
 g.fillStyle=s==='kerja'?'#f87171':s==='belajar'?'#c084fc':'#4ade80';g.font='27px system-ui';
-g.fillText(s==='kerja'?'Lagi sibuk':s==='belajar'?'Upgrade skill':'Lagi santai',250,y);y+=46})}
+g.fillText(s==='kerja'?'Lagi sibuk':s==='belajar'?'Upgrade skill':'Lagi santai',250,y);y+=36})}
 pres.tex.needsUpdate=true}
 function drawBoard(){const g=board.g,w=512,h=384;
 g.fillStyle='#fff8ec';g.fillRect(0,0,w,h);g.fillStyle='#10243E';g.font='800 36px system-ui';g.textAlign='left';

@@ -62,7 +62,16 @@
       "role": "Kreator CapCut",
       "status": "belajar",
       "teams": 0
+    },
+    {
+      "activity": "Baru dibentuk, siap jaga repo & deploy",
+      "color": "#2ea043",
+      "id": "gita",
+      "name": "Gita",
+      "role": "Divisi GitHub",
+      "status": "kerja",
+      "teams": 2
     }
   ],
-  "updated_at": "2026-12-21T21:25:00+07:00"
+  "updated_at": "2026-12-21T21:28:00+07:00"
 }
