@@ -51,3 +51,14 @@ Laporan & Tenggat. Karakter Rizki hijau tua di dinding kiri.
 Kepala divisi Flip the Tag bernama Tegar di kantor/chat
 (keputusan Datuk 22 Des 2026 01.11 WIB); channel/brand tetap
 Flip the Tag.
+
+Finalisasi visual (ACC Datuk 22 Des 2026 02.03 WIB): 9 kepala divisi
+anatomi smooth + outfit kasual + rambut identitas (Dian hijab klasik
+masker kacamata, Tegar messy fringe, Rizki short textured), ruang
+TEMUIN.ID Industrial Creative Studio (beton ekspos, bata aksen, kayu
+natural, besi hitam matte, kaca bingkai hitam, lampu warm, Content
+Studio), Bara & Embun Persia berperilaku loaf/grooming/meregang/
+mengamati/tidur meringkuk/berjalan. Three.js r128, pathfinding,
+aktivitas, 4 animasi, reservasi, zona larangan, endpoint + fallback
+status.json, fallback ?glb=off dipertahankan. Android fisik belum
+diuji Datuk.
