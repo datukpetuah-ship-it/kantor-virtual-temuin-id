@@ -549,27 +549,156 @@ person.body.visible=false;
 window.__kantorStats.gltfCount++;window.__kantorStats.gltf=window.__kantorStats.gltfCount>0;
 console.info('Karakter GLB '+id+' aktif');
 },undefined,err=>console.warn('Karakter GLB '+id+' gagal dimuat, karakter lama dipertahankan',err))})}
-/* kucing Bara & Embun */
-function makeCat(name,c1,c2){const g=new THREE.Group();scene.add(g);const b=new THREE.Group();g.add(b);
-const bd=sph(.34,c1,0,.34,0,b);bd.scale.set(1.25,.82,.9);
-sph(.27,c1,.42,.52,0,b);
-[[-.14],[.14]].forEach(o=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.11,.24,4),mat(c1));
-e.position.set(.42,.8,o[0]);e.castShadow=true;b.add(e)});
-sph(.045,0x1a1a1a,.65,.56,-.11,b);sph(.045,0x1a1a1a,.65,.56,.11,b);
-sph(.05,0xf28ba8,.68,.47,0,b);
-for(let i=0;i<3;i++){const st=box(.09,.05,.5,c2,-.25+i*.22,.58,0,b);st.rotation.z=.2}
-const tail=new THREE.Group();tail.position.set(-.42,.42,0);b.add(tail);
-const tm=cyl(.06,.045,.62,c1,-.28,.14,0,tail);tm.rotation.z=1.15;
-[[-.25,-.18],[.28,-.18],[-.25,.18],[.28,.18]].forEach(p=>cyl(.07,.06,.3,c1,p[0],.15,p[1],b));
-/* Persia: bulu panjang lebat scallop, pipi bulat, ekor tebal */
-for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const f=sph(.16,c1,Math.cos(a)*.38,.34+Math.sin(a)*.2,Math.sin(a)*.3,b);f.scale.set(1,.8,1)}
-sph(.2,c1,.42,.42,-.24,b);sph(.2,c1,.42,.42,.24,b);sph(.24,c1,.38,.72,0,b);
-for(let i=0;i<5;i++)sph(.15-i*.012,c1,-.5-i*.13,.5+i*.1,0,b);
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,20),mat(name==='Bara'?0x0d5c63:0xc9788d));
-collar.position.set(.34,.48,0);collar.rotation.y=Math.PI/2;b.add(collar);sph(.06,0xf2c14e,.55,.3,0,b);
-const label=labelSprite(name,'#f2c14e');label.scale.set(1.25,.33,1);label.position.y=1.25;g.add(label);
-const zzz=labelSprite('z z z','#9fd3f2');zzz.scale.set(.9,.24,1);zzz.position.set(.5,1.15,0);zzz.material.opacity=0;g.add(zzz);
-return{name,g,b,tail,label,zzz,mode:'sleep',t:3+Math.random()*8,target:null,phase:Math.random()*9}}
+const _catSphereGeo=new THREE.SphereGeometry(1,12,9);
+const _catConeGeo=new THREE.ConeGeometry(1,1,10);
+function _catMat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.95:r,metalness:0})}
+/* gumpalan bulu: bola satuan diskala (rx,ry,rz) — dasar semua lapisan scallop */
+function _catPuff(parent,material,x,y,z,rx,ry,rz,shadow){
+  const m=new THREE.Mesh(_catSphereGeo,material);
+  m.position.set(x,y,z);m.scale.set(rx,ry,rz);m.castShadow=!!shadow;parent.add(m);return m;
+}
+
+function makeCat(name,c1,c2){
+  const isBara=name==='Bara';
+  const pal=isBara
+    ?{fur:c1,deep:c2,light:0xfbbf24,cream:0xfff1d6,iris:0xc2620a,nose:0xe56b8c,inner:0xf7a8b8,collar:0x0d5c63}
+    :{fur:c1,deep:c2,light:0xc3cedd,cream:0xf4f7fb,iris:0x2f6fb4,nose:0xc98a96,inner:0xe8b4bc,collar:0xc9788d};
+  /* acak berbenih per kucing: pola bulu stabil tiap reload, Bara != Embun */
+  let seed=isBara?1234567:7654321;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const mFur=_catMat(pal.fur),mDeep=_catMat(pal.deep),mLight=_catMat(pal.light),
+        mCream=_catMat(pal.cream),mNose=_catMat(pal.nose,.6),mInner=_catMat(pal.inner,.8),
+        mDark=_catMat(0x1c1917,.5),mIris=_catMat(pal.iris,.3),mWhite=_catMat(0xffffff,.5),
+        mCollar=_catMat(pal.collar,.7),mBell=_catMat(0xf2c14e,.35);
+
+  const g=new THREE.Group();scene.add(g);
+  const b=new THREE.Group();g.add(b); /* b = tubuh, dipose-kan updateCat */
+
+  /* --- tubuh pendek berisi (cobby): inti + pinggul + dada --- */
+  _catPuff(b,mFur,-.02,.36,0,.42,.30,.34,true);
+  _catPuff(b,mFur,-.32,.40,0,.26,.28,.32,true);          /* pinggul bulat */
+  _catPuff(b,mFur,.26,.38,0,.28,.30,.33,true);           /* dada */
+  _catPuff(b,mCream,.34,.28,0,.20,.20,.24);              /* bib krem/putih */
+
+  /* --- lapisan scallop 1: rok bulu panjang mengelilingi tubuh bawah --- */
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2,rx=Math.cos(a)*.40,rz=Math.sin(a)*.33;
+    const r=.135+rnd()*.035;
+    _catPuff(b,i%3===0?mLight:mFur,-.02+rx,.20+Math.abs(Math.sin(a))*.05,rz,r,r*.92,r);
+  }
+  /* --- lapisan scallop 2: sirap bulu punggung, 3 baris melengkung --- */
+  for(let row=0;row<3;row++)for(let i=0;i<4;i++){
+    const z=-.18+i*.12,x=-.34+row*.24+((i%2)?.03:-.03);
+    _catPuff(b,(row+i)%3===0?mLight:mFur,x,.60-Math.abs(z)*.28,z,.135,.085,.115);
+  }
+  /* --- lapisan scallop 3: ruff dada lebat mengelilingi leher --- */
+  for(let i=0;i<10;i++){
+    const a=i/10*Math.PI*2;
+    _catPuff(b,i%2?mCream:mLight,.36,.42+Math.cos(a)*.29,Math.sin(a)*.31,.105,.115,.115);
+  }
+  /* belang punggung Bara (Embun polos) */
+  if(isBara)for(let i=0;i<5;i++){
+    const st=_catPuff(b,mDeep,-.34+i*.17,.645,0,.045,.035,.25);st.rotation.z=.12;
+  }
+
+  /* --- kepala bulat besar, pivot di leher agar bisa menoleh/menunduk --- */
+  const head=new THREE.Group();head.position.set(.40,.54,0);b.add(head);
+  _catPuff(head,mFur,.14,.06,0,.27,.28,.29,true);        /* tengkorak bulat */
+  _catPuff(head,mFur,.10,.26,0,.20,.14,.22);             /* dahi membulat */
+  /* surai pipi scallop mengelilingi wajah */
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2,low=Math.cos(a)<-.3;
+    const r=(low?.145:.115)+rnd()*.02;
+    _catPuff(head,i%3===0?mLight:mFur,.00,.04+Math.cos(a)*.30,Math.sin(a)*.32,r,r,r);
+  }
+  /* wajah datar khas Persia: pipi krem, dagu, hidung kecil pesek */
+  _catPuff(head,mCream,.33,-.07,-.10,.11,.10,.11);
+  _catPuff(head,mCream,.33,-.07,.10,.11,.10,.11);
+  _catPuff(head,mCream,.35,-.16,0,.085,.07,.09);
+  _catPuff(head,mNose,.435,-.015,0,.04,.032,.052);       /* hidung */
+  const mouth=_catPuff(head,mDark,.425,-.095,0,.022,.016,.034); /* mulut, membesar saat menguap */
+  if(isBara){ /* belang dahi bentuk M + garis pipi */
+    [-.09,0,.09].forEach(z=>{const s=_catPuff(head,mDeep,.30,.27,z,.05,.075,.026);s.rotation.z=-.5});
+    [-1,1].forEach(s=>{const s2=_catPuff(head,mDeep,.36,-.02,s*.20,.03,.02,.07);s2.rotation.x=s*.5});
+  }
+
+  /* --- mata besar ekspresif: iris warna, pupil vertikal, kilau --- */
+  const eyes=[-1,1].map(side=>{
+    const eye=new THREE.Group();eye.position.set(.365,.105,side*.135);head.add(eye);
+    _catPuff(eye,mIris,0,0,0,.038,.064,.064);            /* iris */
+    _catPuff(eye,mDark,.026,0,0,.02,.046,.015);          /* pupil celah vertikal */
+    _catPuff(eye,mWhite,.040,.026,-side*.018,.013,.013,.013); /* kilau */
+    const brow=_catPuff(head,isBara?mDeep:mLight,.33,.205,side*.14,.03,.024,.072);
+    brow.rotation.x=-side*.45;                           /* alis memberi ekspresi */
+    return eye;
+  });
+
+  /* --- telinga kecil membulat, setengah tenggelam di bulu --- */
+  const ears=[-1,1].map(side=>{
+    const ear=new THREE.Group();ear.position.set(.02,.30,side*.19);head.add(ear);
+    const outer=new THREE.Mesh(_catConeGeo,mFur);
+    outer.scale.set(.115,.18,.062);outer.position.y=.055;outer.castShadow=true;ear.add(outer);
+    const inner=new THREE.Mesh(_catConeGeo,mInner);
+    inner.scale.set(.062,.105,.02);inner.position.set(.045,.035,0);ear.add(inner);
+    _catPuff(ear,mLight,0,-.02,0,.10,.07,.09);           /* pangkal berbulu */
+    if(!isBara)_catPuff(ear,mDeep,0,.135,0,.045,.05,.035); /* ujung telinga gelap Embun */
+    ear.rotation.x=side*.34;ear.rotation.z=-.12;
+    return ear;
+  });
+
+  /* kumis */
+  const whiskerGeo=new THREE.CylinderGeometry(.0035,.0035,.30,5);
+  [-1,1].forEach(side=>{for(let i=0;i<3;i++){
+    const w=new THREE.Mesh(whiskerGeo,mWhite);
+    w.position.set(.40,-.045+i*.035,side*.20);
+    w.rotation.x=Math.PI/2-side*(.10-i*.09);w.rotation.y=side*.35;
+    head.add(w);
+  }});
+
+  /* collar + lonceng identitas (mengikuti kepala) */
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.265,.04,8,22),mCollar);
+  collar.position.set(-.03,-.13,0);collar.rotation.y=Math.PI/2;collar.castShadow=true;head.add(collar);
+  _catPuff(head,mBell,.13,-.40,0,.055,.055,.055,true);
+
+  /* --- kaki pendek: pivot bahu/pinggul, paha berbulu, paw krem --- */
+  function makeLeg(x,z,hind){
+    const leg=new THREE.Group();leg.position.set(x,.30,z);b.add(leg);
+    _catPuff(leg,mFur,0,-.08,0,hind?.15:.11,hind?.17:.15,hind?.13:.10,true);
+    _catPuff(leg,mLight,.01,-.20,0,.085,.11,.08);
+    _catPuff(leg,mCream,.07,-.285,0,.11,.055,.085);      /* paw */
+    if(isBara)_catPuff(leg,mDeep,.005,-.155,0,.095,.028,.09); /* gelang belang kaki */
+    return leg;
+  }
+  const legs={fl:makeLeg(.30,.20,false),fr:makeLeg(.30,-.20,false),
+              hl:makeLeg(-.30,.24,true),hr:makeLeg(-.30,-.24,true)};
+
+  /* --- ekor plume tebal: ruas gumpalan melengkung ke atas --- */
+  const tail=new THREE.Group();tail.position.set(-.40,.44,0);b.add(tail);
+  for(let i=0;i<8;i++){
+    const f=i/7,r=.15-i*.007;
+    const mat=isBara?(i%2===1?mDeep:mFur)          /* cincin tabby Bara */
+                    :(i>=6?mDeep:(i%2?mLight:mFur)); /* ujung gelap Embun */
+    _catPuff(tail,mat,-.09-i*.105,.02+Math.sin(f*Math.PI)*.17-(i>5?(i-5)*.055:0),0,
+             r*1.18,r,r,true);
+  }
+
+  const label=labelSprite(name,isBara?'#f2c14e':'#bcd6f2');
+  label.scale.set(1.25,.33,1);label.position.y=1.25;g.add(label);
+  const zzz=labelSprite('z z z','#9fd3f2');
+  zzz.scale.set(.9,.24,1);zzz.position.set(.5,1.15,0);zzz.material.opacity=0;g.add(zzz);
+
+  b.scale.set(1.05,.72,1.10); /* pose awal tidur meringkuk, tanpa lompatan visual */
+  return{name,g,b,tail,label,zzz,mode:'sleep',t:3+Math.random()*8,target:null,
+         phase:Math.random()*9,
+         _: {isBara,head,eyes,ears,legs,mouth,walkPhase:Math.random()*9,
+             blinkT:2+Math.random()*3,blinkPhase:0,earT:2+Math.random()*4,
+             earSide:0,earPhase:0,earTilt:.34,
+             pose:{sx:1.05,sy:.72,sz:1.10,by:0,bry:.32,brz:0,hx:-.10,hyy:-.16,
+                   headY:-.85,headZ:-.25,tailY:2.05,tailZ:.05,eye:.04,
+                   foldF:1,foldH:1,legRotF:.6,legRotH:.6}}};
+}
+
+
 const cats=[makeCat('Bara',0xf59e0b,0xb45309),makeCat('Embun',0x9aa7b8,0x64748b)];
 cats[0].g.position.set(-8.7,1.95,5.9);cats[1].g.position.set(-6.2,.22,6.6);
 /* spot aktivitas santai (satu orang satu tempat) */
@@ -751,27 +880,109 @@ p.body.rotation.x=breathe;p.body.rotation.z=0}
 if(p.act!=='kerja'){p.spotTimer-=dt;if(p.spotTimer<=0)assign(p)}}
 if(p.bubbleT>0){p.bubbleT-=dt;if(p.bubbleT<=0)p.bubble.material.opacity=0}
 p.label.material.opacity=1}
-function updateCat(c,dt,t){c.t-=dt;c.tail.rotation.y=Math.sin(t*2.4+c.phase)*.35;
-const idleModes=['loaf','groom','stretch','watch'];
-if(idleModes.includes(c.mode)){c.zzz.material.opacity=0;
-if(c.mode==='loaf'){c.b.scale.set(1.12,.72,1.12);c.b.position.y=.02;c.b.rotation.z=0}
-else if(c.mode==='groom'){c.b.scale.set(1,.92,1);c.b.rotation.z=Math.sin(t*3.4+c.phase)*.16;c.b.position.y=Math.abs(Math.sin(t*3.4+c.phase))*.05}
-else if(c.mode==='stretch'){const k=Math.sin(Math.min(1,(6-c.t)/6)*Math.PI);c.b.scale.set(1+k*.35,1-k*.22,1);c.b.position.y=-k*.06;c.b.rotation.z=0}
-else{c.b.scale.set(1,1,1);c.b.position.y=0;c.g.rotation.y+=Math.sin(t*.7+c.phase)*dt*.5}
-if(c.t<=0){c.b.scale.set(1,1,1);c.b.rotation.z=0;c.mode=Math.random()<.55?'walk':'sleep';c.t=c.mode==='walk'?8+Math.random()*8:9+Math.random()*12;
-if(c.mode==='walk'){const cf=nearestFree(-6+Math.random()*13,-2+Math.random()*7.5);c.target={x:GX0+cf[0]*GS,z:GZ0+cf[1]*GS};c.g.position.y=0}}
-return}
-if(c.mode==='sleep'){c.b.scale.set(1.15,.7,1.15);c.b.rotation.z=.18;c.zzz.material.opacity=.9;c.b.position.y=Math.sin(t*1.6+c.phase)*.02;
-if(c.t<=0){c.b.rotation.z=0;c.mode=idleModes[Math.floor(Math.random()*idleModes.length)];c.t=c.mode==='stretch'?6:5+Math.random()*6;if(c.mode!=='loaf')return;
-c.mode='walk';c.t=8+Math.random()*8;
-const cf=nearestFree(-6+Math.random()*13,-2+Math.random()*7.5);c.target={x:GX0+cf[0]*GS,z:GZ0+cf[1]*GS};c.g.position.y=0;c.zzz.material.opacity=0}}
-else{c.b.scale.y=1;const dx=c.target.x-c.g.position.x,dz=c.target.z-c.g.position.z,dist=Math.hypot(dx,dz);
-if(dist<.2||c.t<=0){c.mode=['sleep','loaf','groom','watch'][Math.floor(Math.random()*4)];c.t=6+Math.random()*10;
-const beds=[{x:-8.7,y:1.95,z:5.9},{x:-7.2,y:.22,z:6.6},{x:-6.2,y:.22,z:5.7},{x:2.4,y:.22,z:2.1}];
-const b=beds[Math.floor(Math.random()*beds.length)];c.g.position.set(b.x,b.y,b.z)}
-else{const test={x:c.g.position.x+dx/dist*1.15*dt,z:c.g.position.z+dz/dist*1.15*dt};
-collide(test);people.forEach(q=>{const qx=test.x-q.g.position.x,qz=test.z-q.g.position.z,qd=Math.hypot(qx,qz);if(qd<.8&&qd>.001){test.x+=qx/qd*(.8-qd);test.z+=qz/qd*(.8-qd)}});c.g.position.x=test.x;c.g.position.z=test.z;
-c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;c.b.position.y=Math.abs(Math.sin(t*10+c.phase))*.05}}}
+function updateCat(c,dt,t){
+  const u=c._;if(!u)return; /* pasangan makeCat baru wajib; jangan rusak loop */
+  c.t-=dt;
+  const dtc=Math.min(dt,.05); /* pose/gerak aman dari lonjakan dt sesudah tab tidur */
+
+  /* --- gerak jalan (aturan lama dipertahankan) --- */
+  let walking=false;
+  if(c.mode==='walk'){
+    if(!c.target)_catPick(c,[['walk',1,8,16]]);
+    const dx=c.target.x-c.g.position.x,dz=c.target.z-c.g.position.z,dist=Math.hypot(dx,dz);
+    if(dist<.2||c.t<=0)_catNext(c);
+    else{
+      walking=true;
+      const speed=u.isBara?1.25:1.05; /* lama 1.15 untuk keduanya */
+      const test={x:c.g.position.x+dx/dist*speed*dtc,z:c.g.position.z+dz/dist*speed*dtc};
+      collide(test);
+      people.forEach(q=>{const qx=test.x-q.g.position.x,qz=test.z-q.g.position.z,qd=Math.hypot(qx,qz);
+        if(qd<.8&&qd>.001){test.x+=qx/qd*(.8-qd);test.z+=qz/qd*(.8-qd)}});
+      c.g.position.x=test.x;c.g.position.z=test.z;
+      c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;
+      u.walkPhase+=dtc*9;
+    }
+  }else if(c.t<=0)_catNext(c);
+
+  /* --- interpolasi pose halus antar mode --- */
+  const target=_catPoses[c.mode]||_catPoses.loaf,p=u.pose;
+  const k=1-Math.exp(-dtc*4.5);
+  for(const key in p)p[key]+=(target[key]-p[key])*k;
+
+  /* --- lapisan gerak prosedural per perilaku --- */
+  let headY=p.headY,headZ=p.headZ,tailY=p.tailY,tailZ=p.tailZ,bob=0,mouthY=1;
+  const breathe=Math.sin(t*(c.mode==='sleep'?1.4:2.2)+c.phase)*(c.mode==='sleep'?.025:.012);
+  if(c.mode==='sleep'){            /* meringkuk: ekor melingkar, kepala ke ekor */
+    tailY+=Math.sin(t*.9+c.phase)*.05;
+    c.zzz.material.opacity+=(.9-c.zzz.material.opacity)*k;
+    c.zzz.position.y=1.15+Math.sin(t*1.2+c.phase)*.06;
+    c.zzz.position.x=.5+Math.sin(t*.8+c.phase)*.05;
+  }else{
+    c.zzz.material.opacity+=(0-c.zzz.material.opacity)*k;
+    if(c.mode==='loaf'){           /* loaf: kaki terlipat, ekor melingkar, tatap lambat */
+      tailY+=Math.sin(t*1.8+c.phase)*.08;
+      headY+=Math.sin(t*.3+c.phase)*.18;
+    }else if(c.mode==='groom'){    /* grooming: paw depan diangkat, kepala menjilat */
+      const lick=Math.sin(t*7+c.phase);
+      headZ+=lick*.12;headY+=-.15+lick*.08;mouthY=1.6+lick*.7;
+    }else if(c.mode==='stretch'){  /* meregang: dada turun, pantat naik, menguap */
+      mouthY=1+Math.max(0,Math.sin(t*2.2+c.phase))*2.4;
+      tailZ+=Math.sin(t*2.2+c.phase)*.08;
+    }else if(c.mode==='watch'){    /* mengamati: kepala menyapu lalu berhenti menatap */
+      headY+=Math.tanh(Math.sin(t*.5+c.phase)*2.2)*.6;
+      const burst=Math.sin(t*.7+c.phase)>.55?1:.15; /* kibasan ujung ekor sesekali */
+      tailY+=Math.sin(t*9+c.phase)*.07*burst;
+    }else if(walking){             /* berjalan: ekor tegak bergoyang */
+      tailY+=Math.sin(t*3.2+c.phase)*.22;
+      tailZ+=Math.sin(t*3.2+c.phase)*.08;
+      headY+=Math.sin(u.walkPhase)*.06;
+      bob=Math.abs(Math.sin(u.walkPhase))*.045;
+    }
+  }
+
+  /* --- terapkan pose --- */
+  c.b.scale.set(p.sx,p.sy+breathe,p.sz);
+  c.b.position.y=p.by+bob;
+  c.b.rotation.y=p.bry;c.b.rotation.z=p.brz;
+  u.head.position.set(.40+p.hx,.54+p.hyy,0);
+  u.head.rotation.y=headY;u.head.rotation.z=headZ;
+  c.tail.rotation.y=tailY;c.tail.rotation.z=tailZ;
+  u.mouth.scale.set(.022,.016*mouthY,.034);
+
+  const legs=u.legs;
+  legs.fl.scale.y=legs.fr.scale.y=1-.72*p.foldF;
+  legs.hl.scale.y=legs.hr.scale.y=1-.72*p.foldH;
+  legs.fl.rotation.z=legs.fr.rotation.z=p.legRotF-(c.mode==='groom'||c.mode==='watch'?p.brz:0);
+  legs.hl.rotation.z=legs.hr.rotation.z=p.legRotH;
+  if(walking){ /* langkah menyilang diagonal */
+    const s=Math.sin(u.walkPhase);
+    legs.fl.rotation.z=s*.55;legs.hr.rotation.z=s*.45;
+    legs.fr.rotation.z=-s*.55;legs.hl.rotation.z=-s*.45;
+  }else if(c.mode==='groom'){ /* paw kanan depan menyapu wajah */
+    legs.fr.rotation.z=2.15+Math.sin(t*7+c.phase)*.35;
+  }
+
+  /* --- kedip + mata mengantuk --- */
+  u.blinkT-=dtc;
+  if(u.blinkT<=0){u.blinkT=1.8+Math.random()*3.5;u.blinkPhase=.26}
+  let blink=1;
+  if(u.blinkPhase>0){u.blinkPhase-=dtc;blink=Math.max(.06,Math.abs(u.blinkPhase/.26*2-1))}
+  const eyeOpen=Math.max(.05,p.eye*blink);
+  u.eyes.forEach(e=>e.scale.y=eyeOpen);
+
+  /* --- telinga: tegak saat mengamati, kedut acak sesekali --- */
+  const tiltTarget=c.mode==='watch'?.16:.34;
+  u.earTilt+=(tiltTarget-u.earTilt)*k;
+  u.earT-=dtc;
+  if(u.earT<=0){u.earT=2+Math.random()*5;u.earSide=Math.random()<.5?0:1;u.earPhase=.3}
+  let twitch=0;
+  if(u.earPhase>0){u.earPhase-=dtc;twitch=Math.sin(u.earPhase/.3*Math.PI)*.35}
+  u.ears.forEach((ear,i)=>{
+    ear.rotation.x=(i===0?-1:1)*u.earTilt;
+    ear.rotation.z=-.12+(i===u.earSide?twitch:0);
+  });
+}
+
 /* slide presentasi + papan tugas */
 function drawPres(){const g=pres.g,w=800,h=320;const counts={kerja:0,belajar:0,santai:0};
 DIVS.forEach(d=>counts[statusData[d.id].status]++);
