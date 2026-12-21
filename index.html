@@ -334,13 +334,13 @@ const cats=[makeCat('Bara',0xf59e0b,0xb45309),makeCat('Embun',0x9aa7b8,0x64748b)
 cats[0].g.position.set(-8.7,1.95,5.9);cats[1].g.position.set(-6.2,.22,6.6);
 /* spot aktivitas santai (satu orang satu tempat) */
 const spots=[
-{x:-.15,z:4.55,ry:Math.PI,act:'sofa',sit:1,say:'Duduk santai dulu…'},
-{x:1.25,z:4.55,ry:Math.PI,act:'hp',sit:1,say:'Cek HP sebentar…'},
+{x:-.15,z:4.55,ry:Math.PI,act:'sofa',sit:1,apx:-1.85,apz:3.35,say:'Duduk santai dulu…'},
+{x:1.25,z:4.55,ry:Math.PI,act:'hp',sit:1,apx:2.85,apz:3.35,say:'Cek HP sebentar…'},
 {x:6.2,z:3.88,ry:-Math.PI/2,act:'baca',sit:1,say:'Baca-baca dulu…'},
 {x:6.2,z:5.32,ry:-Math.PI/2,act:'sofa',sit:1,say:'Rebahan sebentar…'},
 {x:8.6,z:4.35,ry:Math.PI,act:'kopi',say:'Bikin kopi dulu…'},
 {x:9.9,z:4.35,ry:Math.PI,act:'ngobrol',say:'Ngopi sambil ngobrol…'},
-{x:8.2,z:-4.6,ry:Math.PI,act:'jendela',say:'Lihat kota sebentar…'},
+{x:7.55,z:-4.25,ry:Math.PI,act:'jendela',say:'Lihat kota sebentar…'},
 {x:-6.9,z:5.0,ry:-2.4,act:'kucing',say:'Gemasnya Bara sama Embun…'},
 {x:-8.85,z:-2.6,ry:Math.PI/2,act:'rak',say:'Ambil buku dulu…'},
 {x:1.4,z:-3.1,ry:Math.PI,act:'presentasi',say:'Nonton layar monitor…'},
@@ -354,10 +354,19 @@ const obstacles=[
 {x:-6.9,z:-5.2,w:2.7,d:1.5},{x:-3.9,z:-5.2,w:2.7,d:1.5},{x:.6,z:-5.9,w:2.7,d:1.5},{x:3.6,z:-5.9,w:2.7,d:1.5},
 {x:6.6,z:-5.9,w:2.7,d:1.5},{x:9.4,z:-5.9,w:2.7,d:1.5},{x:-9.5,z:.2,w:1.6,d:2.7},{x:.5,z:4.6,w:3.5,d:1.6},
 {x:6.2,z:4.6,w:1.6,d:3.5},{x:9.35,z:1.35,w:2.5,d:2.5},{x:-10.2,z:-4.6,w:1.1,d:3.6},{x:-8.7,z:5.9,w:2.2,d:1.8},
-{x:.5,z:3.1,w:2.1,d:1.2},{x:-9.9,z:6.6,w:1,d:1},{x:-2.2,z:6.7,w:.9,d:.9},{x:10.2,z:6.4,w:.9,d:.9},{x:9.5,z:-2.8,w:1.6,d:2.7}];
+{x:.5,z:3.1,w:1.9,d:1.0},{x:-9.9,z:6.6,w:1,d:1},{x:-2.2,z:6.7,w:.9,d:.9},{x:10.2,z:6.4,w:.9,d:.9},{x:9.5,z:-2.8,w:1.6,d:2.7}];
 const RAD=.46;
+/* zona larangan aktivitas: belakang monitor/meja kerja + dinding sisi.
+   Karakter hanya boleh masuk untuk duduk di kursinya sendiri (leg seat). */
+const noGo=[
+{x:1.05,z:-6.05,w:19.7,d:2.1},   /* strip belakang deretan meja + eksekutif */
+{x:-10.15,z:.2,w:1.7,d:3.4},     /* belakang meja Pandir dinding kiri */
+{x:10.15,z:-2.8,w:1.7,d:3.4}];  /* belakang meja Gita dinding kanan */
+function inNoGo(x,z,pad){pad=pad||0;
+return noGo.some(o=>Math.abs(x-o.x)<o.w/2+pad&&Math.abs(z-o.z)<o.d/2+pad)}
 function blocked(x,z,pad){pad=pad==null?RAD:pad;
 if(x<-10.3||x>10.3||z<-6.9||z>6.9)return true;
+if(inNoGo(x,z,Math.min(pad,.2)))return true;
 return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+pad&&Math.abs(z-o.z)<o.d/2+pad)}
 function collide(p){for(let k=0;k<2;k++){p.x=Math.max(-10.3,Math.min(10.3,p.x));p.z=Math.max(-6.9,Math.min(6.9,p.z));
 obstacles.forEach(o=>{const hw=o.w/2+RAD,hd=o.d/2+RAD,dx=p.x-o.x,dz=p.z-o.z;
@@ -365,46 +374,61 @@ if(Math.abs(dx)<hw&&Math.abs(dz)<hd){const px=hw-Math.abs(dx),pz=hd-Math.abs(dz)
 if(px<pz)p.x=o.x+(dx>=0?hw:-hw);else p.z=o.z+(dz>=0?hd:-hd)}})}}
 /* A* grid 0.5 */
 const GX0=-10.5,GZ0=-7,GS=.5,GNX=43,GNZ=29;
-function cellFree(cx,cz){return cx>=0&&cz>=0&&cx<GNX&&cz<GNZ&&!blocked(GX0+cx*GS,GZ0+cz*GS,.34)}
+let avoidPt=null;
+function cellFree(cx,cz){if(cx<0||cz<0||cx>=GNX||cz>=GNZ)return false;
+const x=GX0+cx*GS,z=GZ0+cz*GS;
+if(avoidPt&&Math.hypot(x-avoidPt.x,z-avoidPt.z)<avoidPt.r)return false;
+return !blocked(x,z,.42)}
 function nearestFree(x,z){let cx=Math.round((x-GX0)/GS),cz=Math.round((z-GZ0)/GS);
 if(cellFree(cx,cz))return[cx,cz];
 for(let r=1;r<12;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)
 if(cellFree(cx+a,cz+b))return[cx+a,cz+b];return[cx,cz]}
-function findPath(sx,sz,tx,tz){const[a,b]=nearestFree(sx,sz),[c,d]=nearestFree(tx,tz);
+function findPath(sx,sz,tx,tz,avoid){avoidPt=avoid||null;
+const[a,b]=nearestFree(sx,sz),[c,d]=nearestFree(tx,tz);
 const key=(x,z)=>z*GNX+x,open=[{x:a,z:b,g:0,f:0,p:null}],seen=new Map();seen.set(key(a,b),open[0]);
 const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(open[i].f<open[bi].f)bi=i;
 const cur=open.splice(bi,1)[0];
 if(cur.x===c&&cur.z===d){const path=[];let n=cur;while(n){path.unshift({x:GX0+n.x*GS,z:GZ0+n.z*GS});n=n.p}
-path.push({x:tx,z:tz});return smoothPath(path.slice(1),sx,sz)}
+path.push({x:tx,z:tz});const sm=smoothPath(path.slice(1),sx,sz);avoidPt=null;return sm}
 for(const[dx,dz]of dirs){const nx=cur.x+dx,nz=cur.z+dz;
 if(!cellFree(nx,nz))continue;
 if(dx&&dz&&(!cellFree(cur.x+dx,cur.z)||!cellFree(cur.x,cur.z+dz)))continue;
 const g=cur.g+Math.hypot(dx,dz),k=key(nx,nz),old=seen.get(k);
 if(old&&old.g<=g)continue;
 const node={x:nx,z:nz,g,f:g+Math.hypot(c-nx,d-nz),p:cur};seen.set(k,node);open.push(node)}}
-return[{x:tx,z:tz}]}
+avoidPt=null;return[{x:tx,z:tz}]}
 function segFree(x1,z1,x2,z2){const d=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.ceil(d/.22));
-for(let i=1;i<n;i++){const t=i/n;if(blocked(x1+(x2-x1)*t,z1+(z2-z1)*t,.4))return false}return true}
+for(let i=1;i<n;i++){const t=i/n;if(blocked(x1+(x2-x1)*t,z1+(z2-z1)*t,.42))return false}return true}
 function smoothPath(path,sx,sz){if(path.length<3)return path;const out=[];let cx=sx,cz=sz,i=0;
 while(i<path.length){let j=path.length-1;
 while(j>i&&!segFree(cx,cz,path[j].x,path[j].z))j--;
 out.push(path[j]);cx=path[j].x;cz=path[j].z;i=j+1}return out}
-function gotoSpot(p,spot){p.target={x:spot.x,z:spot.z,ry:spot.ry,act:spot.act,say:spot.say,sit:!!spot.sit};
-p.path=findPath(p.g.position.x,p.g.position.z,spot.x,spot.z);if(spot.sit&&p.path.length)p.path[p.path.length-1].seat=true;p.mode='walk'}
-function goDesk(p){const d=desks[p.div.id];const s=d.seat;
-const ax=s.x+Math.sin(d.ry)*1.15,az=s.z+Math.cos(d.ry)*1.15;
-p.target={x:s.x,z:s.z,ry:d.ry+Math.PI,act:'kerja',say:null,desk:d,seat:true};
-p.path=findPath(p.g.position.x,p.g.position.z,ax,az);p.path.push({x:s.x,z:s.z,seat:true});p.mode='walk'}
+function releaseSpot(p){if(p.spot&&p.spot.reservedBy===p)p.spot.reservedBy=null;p.spot=null}
+function gotoSpot(p,spot){releaseSpot(p);spot.reservedBy=p;p.spot=spot;
+const ap=spot.sit?(spot.apx!=null?{x:spot.apx,z:spot.apz}:{x:spot.x+Math.sin(spot.ry)*1.3,z:spot.z+Math.cos(spot.ry)*1.3}):null;
+p.target={x:spot.x,z:spot.z,ry:spot.ry,act:spot.act,say:spot.say,sit:!!spot.sit,approach:ap};
+const dest=ap||spot;
+p.path=findPath(p.g.position.x,p.g.position.z,dest.x,dest.z);
+if(p.sitSeat&&p.seatApproach)p.path.unshift({x:p.seatApproach.x,z:p.seatApproach.z,seat:true});
+if(ap)p.path.push({x:spot.x,z:spot.z,seat:true});
+p.mode='walk'}
+function goDesk(p){releaseSpot(p);const d=desks[p.div.id];const s=d.seat;
+let ax=s.x+Math.sin(d.ry)*1.15,az=s.z+Math.cos(d.ry)*1.15;
+if(p.div.id==='novel'){ax=8.1;az=-4.3} /* sudut Novel-Gita sempit, masuk dari barat daya */
+p.target={x:s.x,z:s.z,ry:d.ry+Math.PI,act:'kerja',say:null,desk:d,seat:true,approach:{x:ax,z:az}};
+p.path=findPath(p.g.position.x,p.g.position.z,ax,az);
+if(p.sitSeat&&p.seatApproach)p.path.unshift({x:p.seatApproach.x,z:p.seatApproach.z,seat:true});
+p.path.push({x:s.x,z:s.z,seat:true});p.mode='walk'}
 function assign(p){const st=statusData[p.div.id].status;
 if(st==='kerja'||st==='belajar'){if(p.act!=='kerja')goDesk(p)}
 else{const taken=people.filter(q=>q!==p&&q.target).map(q=>q.target.x+','+q.target.z);
-let free=spots.filter(s=>!taken.includes(s.x+','+s.z)&&
-people.every(q=>q===p||Math.hypot(q.g.position.x-s.x,q.g.position.z-s.z)>1.7));
-if(!free.length)free=spots.filter(s=>!taken.includes(s.x+','+s.z));
+let free=spots.filter(s=>(!s.reservedBy||s.reservedBy===p)&&!taken.includes(s.x+','+s.z)&&
+people.every(q=>q===p||Math.hypot(q.g.position.x-s.x,q.g.position.z-s.z)>1.9));
+if(!free.length)free=spots.filter(s=>(!s.reservedBy||s.reservedBy===p)&&!taken.includes(s.x+','+s.z));
 gotoSpot(p,free[Math.floor(Math.random()*free.length)]||spots[0])}}
 people.forEach((p,i)=>{const d=desks[p.div.id];p.g.position.set(d.seat.x,0,d.seat.z);p.g.rotation.y=d.ry+Math.PI;p.act='kerja'});
-function updatePerson(p,dt,t){p.phase+=dt*(p.mode==='walk'?9:2.2);
+function updatePerson(p,dt,t){p.phase+=dt*(p.mode==='walk'?3.5+(p.speed||0)*3.4:2.2);
 const st=statusData[p.div.id].status;
 if((st==='kerja'||st==='belajar')&&p.act!=='kerja'&&p.mode!=='walk')goDesk(p);
 if(st==='santai'&&p.act==='kerja'&&p.mode!=='walk'){p.act='santai';assign(p)}
@@ -412,33 +436,56 @@ if(p.mode==='walk'&&p.target){
 if(!p.path||!p.path.length)p.path=[{x:p.target.x,z:p.target.z}];
 const wp=p.path[0],dx=wp.x-p.g.position.x,dz=wp.z-p.g.position.z,dist=Math.hypot(dx,dz);
 if(dist<.22){p.path.shift();
-if(!p.path.length){p.mode='idle';p.act=p.target.act;p.face=p.target.ry;p.sitSeat=!!(p.target.sit||p.target.seat);
+if(!p.path.length){p.mode='idle';p.speed=0;p.act=p.target.act;p.face=p.target.ry;p.sitSeat=!!(p.target.sit||p.target.seat);
+p.seatApproach=p.target.approach||null;
 if(p.target.say)setBubble(p.bubble,p.target.say);p.bubbleT=4;
 p.spotTimer=p.act==='kerja'?999:9+Math.random()*14;p.target=null}}
-else{const step=Math.min(2.1*dt,dist);
-let nx=p.g.position.x+dx/dist*step,nz=p.g.position.z+dz/dist*step;
-/* pisah antar karakter: jangan saling tembus */
+else{const dirx=dx/dist,dirz=dz/dist;
+/* kecepatan natural: pelan saat mulai, melambat mendekati tujuan */
+const lastWp=p.path.length===1;
+let want=2.05;if(lastWp)want=Math.max(.55,Math.min(2.05,dist*1.5));
+let steerX=0,steerZ=0,slow=1,blocker=null;
+people.forEach(q=>{if(q===p)return;
+const rx=q.g.position.x-p.g.position.x,rz=q.g.position.z-p.g.position.z;
+const rd=Math.hypot(rx,rz);if(rd>2.3||rd<.001)return;
+const ahead=(rx*dirx+rz*dirz)/rd;               /* seberapa di depan */
+const side=rx*(-dirz)+rz*dirx;                  /* posisi menyamping */
+const qSeated=q.mode!=='walk';
+if(ahead>.25&&Math.abs(side)<1.25){
+/* geser ke sisi yang lebih longgar, makin kuat makin dekat */
+const push=(1.25-Math.abs(side))*(2.3-rd)*.9;
+steerX+=(-dirz)*(side>=0?-1:1)*push;steerZ+=(dirx)*(side>=0?-1:1)*push;
+if(rd<1.35)slow=Math.min(slow,qSeated?.45:.62);
+if(rd<1.05)blocker=q}});
+p.speed=((p.speed||0)+(want*slow-(p.speed||0))*Math.min(1,dt*3.2));
+const step=Math.min(p.speed*dt,dist);
+let nx=p.g.position.x+dirx*step+steerX*dt,nz=p.g.position.z+dirz*step+steerZ*dt;
+/* jaga jarak badan minimum, tanpa mendorong yang lagi duduk/kerja */
 people.forEach(q=>{if(q===p)return;const qx=nx-q.g.position.x,qz=nz-q.g.position.z,qd=Math.hypot(qx,qz);
-if(qd<1.02&&qd>.001){const push=(1.02-qd)*.6;nx+=qx/qd*push;nz+=qz/qd*push;
-nx+=(-qz/qd)*dt*.55;nz+=(qx/qd)*dt*.55}});
+if(qd<.96&&qd>.001){const push=(.96-qd)*(q.mode==='walk'?.55:.9);
+nx+=qx/qd*push;nz+=qz/qd*push}});
 const test={x:nx,z:nz};if(!wp.seat)collide(test);
 const moved=Math.hypot(test.x-p.g.position.x,test.z-p.g.position.z);
 p.g.position.x=test.x;p.g.position.z=test.z;
-if(moved<dt*.35){p.stuckT=(p.stuckT||0)+dt;
-if(p.stuckT>1.1){p.stuckT=0;p.path=findPath(p.g.position.x,p.g.position.z,p.target.x,p.target.z);
-if(p.target.seat&&p.path.length)p.path[p.path.length-1].seat=true}}
+if(moved<dt*.3){p.stuckT=(p.stuckT||0)+dt;
+if(p.stuckT>.9){p.stuckT=0;p.speed=0;
+const av=blocker?{x:blocker.g.position.x,z:blocker.g.position.z,r:1.15}:null;
+const rd=p.target.approach||p.target;
+p.path=findPath(p.g.position.x,p.g.position.z,rd.x,rd.z,av);
+if(p.target.approach)p.path.push({x:p.target.x,z:p.target.z,seat:true})}}
 else p.stuckT=0;
-const want=Math.atan2(dx,dz);let diff=want-p.g.rotation.y;
+const wantRy=Math.atan2(dirx+steerX*.35,dirz+steerZ*.35);let diff=wantRy-p.g.rotation.y;
 while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
-p.g.rotation.y+=diff*Math.min(1,dt*8);
-p.legL.rotation.x=Math.sin(p.phase)*.75;p.legR.rotation.x=-Math.sin(p.phase)*.75;
-p.armL.rotation.x=-Math.sin(p.phase)*.6;p.armR.rotation.x=Math.sin(p.phase)*.6;p.armL.rotation.z*=.8;p.armR.rotation.z*=.8;
+p.g.rotation.y+=diff*Math.min(1,dt*6.5);   /* belok melengkung, tidak patah */
+const swing=Math.min(1,p.speed/1.6);
+p.legL.rotation.x=Math.sin(p.phase)*.75*swing;p.legR.rotation.x=-Math.sin(p.phase)*.75*swing;
+p.armL.rotation.x=-Math.sin(p.phase)*.6*swing;p.armR.rotation.x=Math.sin(p.phase)*.6*swing;p.armL.rotation.z*=.8;p.armR.rotation.z*=.8;
 p.body.position.y=Math.abs(Math.sin(p.phase))*.09;p.body.rotation.x=.06;p.body.rotation.z=Math.sin(p.phase)*.05;const sq=1+Math.sin(p.phase*2)*.035;p.body.scale.set(2-sq,sq,2-sq)}}
-else{if(p.act!=='kerja'){const pp={x:p.g.position.x,z:p.g.position.z};
-people.forEach(q=>{if(q===p||q.act==='kerja')return;
+else{if(p.act!=='kerja'&&!p.sitSeat){const pp={x:p.g.position.x,z:p.g.position.z};
+people.forEach(q=>{if(q===p||q.mode!=='walk')return;
 const qx=pp.x-q.g.position.x,qz=pp.z-q.g.position.z,qd=Math.hypot(qx,qz);
-if(qd<.98&&qd>.001){pp.x+=qx/qd*(.98-qd)*.5;pp.z+=qz/qd*(.98-qd)*.5}});
-if(!p.sitSeat)collide(pp);p.g.position.x=pp.x;p.g.position.z=pp.z}
+if(qd<1.15&&qd>.001){pp.x+=qx/qd*(1.15-qd)*dt*1.6;pp.z+=qz/qd*(1.15-qd)*dt*1.6}});
+collide(pp);p.g.position.x=pp.x;p.g.position.z=pp.z}
 p.legL.rotation.x*=.85;p.legR.rotation.x*=.85;p.body.position.y=Math.sin(t*2.2+p.phase)*.025;p.body.scale.set(1,1+Math.sin(t*2.2+p.phase)*.015,1);
 let diff=p.face-p.g.rotation.y;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
 p.g.rotation.y+=diff*Math.min(1,dt*5);
@@ -468,7 +515,7 @@ if(c.t<=0){c.mode='walk';c.t=8+Math.random()*8;
 const cf=nearestFree(-6+Math.random()*13,-2+Math.random()*7.5);c.target={x:GX0+cf[0]*GS,z:GZ0+cf[1]*GS};c.g.position.y=0;c.zzz.material.opacity=0}}
 else{c.b.scale.y=1;const dx=c.target.x-c.g.position.x,dz=c.target.z-c.g.position.z,dist=Math.hypot(dx,dz);
 if(dist<.2||c.t<=0){c.mode='sleep';c.t=9+Math.random()*12;
-const beds=[{x:-8.7,y:1.95,z:5.9},{x:-7.2,y:.22,z:6.6},{x:-6.2,y:.22,z:5.7},{x:.5,y:1.12,z:4.55}];
+const beds=[{x:-8.7,y:1.95,z:5.9},{x:-7.2,y:.22,z:6.6},{x:-6.2,y:.22,z:5.7},{x:2.4,y:.22,z:2.1}];
 const b=beds[Math.floor(Math.random()*beds.length)];c.g.position.set(b.x,b.y,b.z)}
 else{const test={x:c.g.position.x+dx/dist*1.15*dt,z:c.g.position.z+dz/dist*1.15*dt};
 collide(test);people.forEach(q=>{const qx=test.x-q.g.position.x,qz=test.z-q.g.position.z,qd=Math.hypot(qx,qz);if(qd<.8&&qd>.001){test.x+=qx/qd*(.8-qd);test.z+=qz/qd*(.8-qd)}});c.g.position.x=test.x;c.g.position.z=test.z;
