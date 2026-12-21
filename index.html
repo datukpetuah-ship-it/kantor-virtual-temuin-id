@@ -49,7 +49,7 @@ html,body{height:100%;overflow:hidden;background:#0b1e3a}
 </div>
 <div id="barstatus">
 <div class="row" id="updated"></div>
-<div class="row" id="counts">8 divisi · total 43 tim</div>
+<div class="row" id="counts">9 divisi · total 45 tim</div>
 <div class="row" id="statusline">Memuat status…</div>
 </div>
 </div>
@@ -82,7 +82,8 @@ const DIVS=[
 {id:'ines',name:'Ines',role:'Temuin Insight',color:0x06B6D4,css:'#06B6D4',teams:5,hair:'long',hairC:0x3b2314,skin:0xf6cfa8},
 {id:'novel',name:'Novel',role:'Divisi Novel',color:0x8B5CF6,css:'#8B5CF6',teams:3,hair:'short',hairC:0x222222,skin:0xeab98f,glasses:1},
 {id:'pandir',name:'Pandir',role:'Kreator CapCut',color:0xEAB308,css:'#EAB308',teams:0,hair:'hood',hairC:0xEAB308,skin:0xe8b088},
-{id:'gita',name:'Gita',role:'Divisi GitHub',color:0x7c3aed,css:'#7c3aed',teams:5,hair:'long',hairC:0x1f2937,skin:0xf2c49b}];
+{id:'gita',name:'Gita',role:'Divisi GitHub',color:0x7c3aed,css:'#7c3aed',teams:5,hair:'long',hairC:0x1f2937,skin:0xf2c49b},
+{id:'ops',name:'Ops',role:'Operasional & Keuangan',color:0x059669,css:'#059669',teams:2,hair:'short',hairC:0x2b2118,skin:0xeec39a,glasses:1}];
 let statusData={};DIVS.forEach(d=>statusData[d.id]={status:'santai',activity:'Lagi santai di kantor'});
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
@@ -213,6 +214,8 @@ desk(DIVS[2],.6,-5.9,0);desk(DIVS[3],3.6,-5.9,0);desk(DIVS[4],6.6,-5.9,0);desk(D
 desk(DIVS[6],-9.5,.2,Math.PI/2);
 /* gita divisi github di dinding kanan */
 desk(DIVS[7],9.5,-2.8,-Math.PI/2);
+/* ops & keuangan di dinding kiri, di bawah pandir; kepala divisi dipegang Umar sementara */
+desk(DIVS[8],-9.5,3.6,Math.PI/2);
 /* rak buku */
 (function(){const g=new THREE.Group();g.position.set(-10.35,0,-4.6);g.rotation.y=Math.PI/2;scene.add(g);
 box(3.4,3.6,.5,0x8a5a2b,0,1.8,-.1,g);
@@ -327,7 +330,7 @@ const byId={};people.forEach(p=>byId[p.div.id]=p);
    berhasil dimuat, dan kembali tampil bila muat gagal / ?glb=off.
    State kantor lama (mode/act/pathfinding) tidak diubah; animasi GLB
    hanya mengikuti state itu. */
-const GLB_FILES={maya:'models/karyawan-maya.gltf',umar:'models/karyawan-umar.gltf',dian:'models/karyawan-dian.gltf',flip:'models/karyawan-flip.gltf',ines:'models/karyawan-ines.gltf',novel:'models/karyawan-novel.gltf',pandir:'models/karyawan-pandir.gltf',gita:'models/karyawan-gita.gltf'};
+const GLB_FILES={maya:'models/karyawan-maya.gltf',umar:'models/karyawan-umar.gltf',dian:'models/karyawan-dian.gltf',flip:'models/karyawan-flip.gltf',ines:'models/karyawan-ines.gltf',novel:'models/karyawan-novel.gltf',pandir:'models/karyawan-pandir.gltf',gita:'models/karyawan-gita.gltf',ops:'models/karyawan-ops.gltf'};
 const glbEnabled=new URLSearchParams(location.search).get('glb')!=='off';
 window.__kantorStats={glb:false,glbCount:0,calls:0,triangles:0};
 function glbDesired(p){
@@ -405,14 +408,15 @@ const obstacles=[
 {x:-6.9,z:-5.2,w:2.7,d:1.5},{x:-3.9,z:-5.2,w:2.7,d:1.5},{x:.6,z:-5.9,w:2.7,d:1.5},{x:3.6,z:-5.9,w:2.7,d:1.5},
 {x:6.6,z:-5.9,w:2.7,d:1.5},{x:9.4,z:-5.9,w:2.7,d:1.5},{x:-9.5,z:.2,w:1.6,d:2.7},{x:.5,z:4.6,w:3.5,d:1.6},
 {x:6.2,z:4.6,w:1.6,d:3.5},{x:9.35,z:1.35,w:2.5,d:2.5},{x:-10.2,z:-4.6,w:1.1,d:3.6},{x:-8.7,z:5.9,w:2.2,d:1.8},
-{x:.5,z:3.1,w:1.9,d:1.0},{x:-9.9,z:6.6,w:1,d:1},{x:-2.2,z:6.7,w:.9,d:.9},{x:10.2,z:6.4,w:.9,d:.9},{x:9.5,z:-2.8,w:1.6,d:2.7}];
+{x:.5,z:3.1,w:1.9,d:1.0},{x:-9.9,z:6.6,w:1,d:1},{x:-2.2,z:6.7,w:.9,d:.9},{x:10.2,z:6.4,w:.9,d:.9},{x:9.5,z:-2.8,w:1.6,d:2.7},{x:-9.5,z:3.6,w:1.6,d:2.7}];
 const RAD=.46;
 /* zona larangan aktivitas: belakang monitor/meja kerja + dinding sisi.
    Karakter hanya boleh masuk untuk duduk di kursinya sendiri (leg seat). */
 const noGo=[
 {x:1.05,z:-6.05,w:19.7,d:2.1},   /* strip belakang deretan meja + eksekutif */
 {x:-10.15,z:.2,w:1.7,d:3.4},     /* belakang meja Pandir dinding kiri */
-{x:10.15,z:-2.8,w:1.7,d:3.4}];  /* belakang meja Gita dinding kanan */
+{x:10.15,z:-2.8,w:1.7,d:3.4},  /* belakang meja Gita dinding kanan */
+{x:-10.15,z:3.6,w:1.7,d:3.4}];  /* belakang meja Ops dinding kiri */
 function inNoGo(x,z,pad){pad=pad||0;
 return noGo.some(o=>Math.abs(x-o.x)<o.w/2+pad&&Math.abs(z-o.z)<o.d/2+pad)}
 function blocked(x,z,pad){pad=pad==null?RAD:pad;
@@ -584,7 +588,7 @@ g.fillStyle='#fff';g.font='900 54px system-ui';g.fillText('Datuk',272,78);
 g.fillStyle='#ffd9ad';g.font='italic 27px system-ui';
 g.fillText('Founder TEMUIN.ID · memimpin rapat koordinasi',272,118);
 g.fillStyle='#dbe7f5';g.font='25px system-ui';
-g.fillText('Status kantor: 8 divisi · 43 tim · '+counts.kerja+' sibuk · '+
+g.fillText('Status kantor: 9 divisi · 45 tim · '+counts.kerja+' sibuk · '+
 counts.belajar+' upgrade skill · '+counts.santai+' santai',272,160);
 g.fillStyle='#FF7900';g.font='800 26px system-ui';g.fillText('Visi',272,206);
 g.fillStyle='#fff';g.font='italic 26px system-ui';
