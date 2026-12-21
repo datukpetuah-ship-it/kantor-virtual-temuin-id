@@ -301,7 +301,53 @@ def build_hair(m, cfg, hair):
                         rot=(lean, 0, -fx * 0.9))
 
     # ---- perempuan ----
-    if style == "long_layered":            # default Gita (live, persis lama)
+    if style == "hijab":
+        # Identitas wajib Dian (ACC Datuk 21 Des 2026 23.53 WIB): hijab marun
+        # menutup seluruh rambut, bingkai wajah, drape bahu/dada/punggung.
+        # Kain grup 0 (roughness kain), bukan material rambut. Wajah, mata,
+        # kacamata, dan masker (cfg["mask"]) tetap bebas di depan.
+        hj = hexrgb(cfg.get("hijab", "#8e1230"))
+        HC = [("Head", 0.75), ("Chest", 0.25)]  # drape bawah ikut dada
+        # cangkang kepala: lebih besar dari kepala, digeser ke belakang agar
+        # permukaan depan tidak menutupi wajah (wajah di z~0.53, cangkang <=0.40)
+        m.ellipsoid(0, (0, 1.88, -0.18), (0.64, 0.65, 0.58), hj, H,
+                    region="fabric", seg_u=18, seg_v=13)
+        # band dahi: tepi hijab di atas alis/kacamata
+        m.ellipsoid(0, (0, 2.20, 0.24), (0.51, 0.17, 0.22), shade(hj, 1.05), H,
+                    region="fabric", seg_u=15, seg_v=9, rot=(0.38, 0, 0))
+        # bingkai bukaan wajah: tabung elips mengelilingi wajah
+        ring = []
+        for i in range(21):
+            a = 2 * math.pi * i / 20
+            ring.append((0.485 * math.sin(a), 1.80 + 0.56 * math.cos(a),
+                         0.30 + 0.13 * abs(math.cos(a)) - 0.10 * abs(math.sin(a))))
+        m.tube(0, ring, 0.075, 0.075, shade(hj, 1.08), H, region="fabric",
+               radial=7, cap=False)
+        for sgn in (-1, 1):
+            # panel sisi menutup telinga/sisi kepala sampai bahu
+            m.ellipsoid(0, (0.52 * sgn, 1.60, -0.04), (0.17, 0.50, 0.35),
+                        shade(hj, 0.97), HC, region="fabric", seg_u=12, seg_v=10)
+            # lipatan kain vertikal panel sisi + drape depan
+            m.tube(0, [(0.60 * sgn, 1.92, 0.14), (0.64 * sgn, 1.58, 0.16),
+                       (0.62 * sgn, 1.24, 0.20)], 0.035, 0.045,
+                   shade(hj, 0.82), HC, region="fabric", radial=7)
+            m.tube(0, [(0.34 * sgn, 1.42, 0.42), (0.40 * sgn, 1.22, 0.44),
+                       (0.44 * sgn, 1.06, 0.40)], 0.030, 0.040,
+                   shade(hj, 0.85), HC, region="fabric", radial=7)
+        # drape bahu/dada dan punggung menyatu dengan cangkang
+        m.ellipsoid(0, (0, 1.32, -0.05), (0.67, 0.32, 0.53), shade(hj, 0.99), HC,
+                    region="fabric", seg_u=16, seg_v=11)
+        m.ellipsoid(0, (0, 1.42, -0.40), (0.59, 0.56, 0.29), shade(hj, 0.93), HC,
+                    region="fabric", seg_u=15, seg_v=11)
+        for k in range(3):  # lipatan drape punggung
+            x = -0.30 + k * 0.30
+            m.tube(0, [(x, 1.86, -0.62), (x * 1.08, 1.44, -0.68),
+                       (x * 1.05, 1.04, -0.60)], 0.032, 0.042,
+                   shade(hj, 0.80), HC, region="fabric", radial=7)
+        # pin kecil emas di sisi band (aksesoris identitas, grup 2)
+        m.ellipsoid(2, (0.42, 2.18, 0.38), (0.045, 0.045, 0.03),
+                    hexrgb("#f2c14e"), H, region="acc", seg_u=10, seg_v=8)
+    elif style == "long_layered":            # default Gita (live, persis lama)
         m.ellipsoid(1, (0, 1.92, -0.13), (0.595, 0.56, 0.55), hair, H,
                     region="hair", seg_u=20, seg_v=15)
         for fx in (-0.30, 0.0, 0.30):
@@ -565,14 +611,43 @@ def build_character(cfg):
     # --- rambut: gaya dari cfg["hair_style"] (lihat build_hair) ---
     build_hair(m, cfg, hair)
 
+    if cfg.get("mask"):
+        # Masker pink bordir bunga (identitas wajib Dian): menutup hidung,
+        # mulut, dagu; tepi atas di bawah kacamata agar tidak bertabrakan.
+        mk = hexrgb(cfg.get("mask_color", "#f7a8c4"))
+        m.ellipsoid(0, (0, 1.54, 0.45), (0.345, 0.185, 0.17), mk, W("Head"),
+                    region="fabric", seg_u=15, seg_v=10)
+        for i, y in enumerate((1.64, 1.55, 1.46)):  # lipatan masker
+            m.tube(0, [(-0.30, y, 0.52 - abs(y - 1.55) * 0.35),
+                       (0, y - 0.015, 0.615 - abs(y - 1.55) * 0.35),
+                       (0.30, y, 0.52 - abs(y - 1.55) * 0.35)],
+                   0.016, 0.016, shade(mk, 0.82), W("Head"),
+                   region="fabric", radial=6)
+        for sgn in (-1, 1):  # tali masker ke sisi hijab/telinga
+            m.tube(0, [(0.32 * sgn, 1.62, 0.46), (0.50 * sgn, 1.70, 0.28),
+                       (0.58 * sgn, 1.74, 0.02)], 0.018, 0.018,
+                   hexrgb("#fff1f2"), W("Head"), region="fabric", radial=6)
+        # bordir bunga kecil di pipi masker kanan
+        for i in range(5):
+            a = 2 * math.pi * i / 5
+            m.ellipsoid(2, (0.205 + 0.038 * math.cos(a), 1.50 + 0.038 * math.sin(a),
+                            0.585), (0.030, 0.030, 0.016), hexrgb("#e11d63"),
+                        W("Head"), region="acc", seg_u=8, seg_v=6)
+        m.ellipsoid(2, (0.205, 1.50, 0.60), (0.022, 0.022, 0.016),
+                    hexrgb("#f2c14e"), W("Head"), region="acc", seg_u=8, seg_v=6)
+
     if cfg.get("glasses"):
+        # di atas hijab: tangkai kacamata dirutekan di luar panel sisi hijab
+        hijab = cfg.get("hair_style") == "hijab"
+        tx = 0.645 if hijab else 0.52
+        gz = 0.575 if hijab else 0.555
         for sgn in (-1, 1):
-            m.torus(2, (0.205 * sgn, 1.82, 0.555), 0.155, 0.022, hexrgb("#1f2937"),
+            m.torus(2, (0.205 * sgn, 1.82, gz), 0.155, 0.022, hexrgb("#1f2937"),
                     W("Head"), region="acc", seg_u=18, seg_v=6)
-            m.tube(2, [(0.35 * sgn, 1.86, 0.52), (0.52 * sgn, 1.84, 0.18),
-                       (0.54 * sgn, 1.80, -0.02)], 0.019, 0.019, hexrgb("#1f2937"),
+            m.tube(2, [(0.35 * sgn, 1.86, 0.54), (tx * sgn, 1.85, 0.22),
+                       ((tx + 0.01) * sgn, 1.81, -0.04)], 0.019, 0.019, hexrgb("#1f2937"),
                    W("Head"), region="acc", radial=6)
-        m.tube(2, [(-0.055, 1.88, 0.565), (0.055, 1.88, 0.565)], 0.021, 0.021,
+        m.tube(2, [(-0.055, 1.88, gz + 0.01), (0.055, 1.88, gz + 0.01)], 0.021, 0.021,
                hexrgb("#1f2937"), W("Head"), region="acc", radial=6)
     return m
 
@@ -849,7 +924,8 @@ CONFIGS = [
      "skin": "#eec39a", "hair": "#14181f", "iris": "#2b1a12", "main": "#ea580c",
      "dark": "#9a3412", "inner": "#fff7ed", "pants": "#1e3a5f", "shoe": "#26303c",
      "tie": "#10243e", "glasses": True},
-    {"id": "dian", "file": "karyawan-dian", "name": "Dian", "gender": "female", "hair_style": "bob",
+    {"id": "dian", "file": "karyawan-dian", "name": "Dian", "gender": "female", "hair_style": "hijab",
+     "hijab": "#8e1230", "mask": True, "mask_color": "#f7a8c4",
      "skin": "#f6cfa8", "hair": "#5b1220", "iris": "#3b2314", "main": "#9f1239",
      "dark": "#6d0c27", "inner": "#fff1f2", "pants": "#4a2436", "shoe": "#26303c", "glasses": True},
     {"id": "flip", "file": "karyawan-flip", "name": "Flip", "gender": "male", "hair_style": "messy_fringe",
