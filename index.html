@@ -82,7 +82,7 @@ const DIVS=[
 {id:'ines',name:'Ines',role:'Temuin Insight',color:0x06B6D4,css:'#06B6D4',teams:5,hair:'long',hairC:0x3b2314,skin:0xf6cfa8},
 {id:'novel',name:'Novel',role:'Divisi Novel',color:0x8B5CF6,css:'#8B5CF6',teams:3,hair:'short',hairC:0x222222,skin:0xeab98f,glasses:1},
 {id:'pandir',name:'Pandir',role:'Kreator CapCut',color:0xEAB308,css:'#EAB308',teams:0,hair:'hood',hairC:0xEAB308,skin:0xe8b088},
-{id:'gita',name:'Gita',role:'Divisi GitHub',color:0x2ea043,css:'#2ea043',teams:2,hair:'long',hairC:0x1f2937,skin:0xf2c49b}];
+{id:'gita',name:'Gita',role:'Divisi GitHub',color:0x7c3aed,css:'#7c3aed',teams:2,hair:'long',hairC:0x1f2937,skin:0xf2c49b}];
 let statusData={};DIVS.forEach(d=>statusData[d.id]={status:'santai',activity:'Lagi santai di kantor'});
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
@@ -90,14 +90,15 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.getElementById('scene').appendChild(renderer.domElement);
-const hemi=new THREE.HemisphereLight(0xfff3df,0x33415e,.95);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe3b3,1.05);sun.position.set(14,20,10);sun.castShadow=true;
+const hemi=new THREE.HemisphereLight(0xfff6e8,0x46536e,1.08);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe9c4,.92);sun.position.set(14,20,10);sun.castShadow=true;sun.shadow.bias=-0.0004;if('normalBias' in sun.shadow)sun.shadow.normalBias=.03;
+const fill=new THREE.DirectionalLight(0xdcecff,.34);fill.position.set(-8,10,16);scene.add(fill); /* fill lembut: wajah terbaca, tanpa shadow */
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
 const warm=new THREE.PointLight(0xffc37a,0,32);warm.position.set(0,6,0);scene.add(warm);
-function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.85:r})}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.9:r,metalness:0})}
 function box(w,h,d,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
-function cyl(rt,rb,h,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
-function sph(r,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
+function cyl(rt,rb,h,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
+function sph(r,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
 function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');draw(g,w,h);return{cv,g,tex:new THREE.CanvasTexture(cv)}}
 scene.background=new THREE.Color(0x9fd3f2);scene.fog=new THREE.Fog(0x9fd3f2,60,130);
 const clouds=new THREE.Group();scene.add(clouds);
@@ -149,10 +150,10 @@ const skies=[windowUnit(-8.6,-D/2+.2,0),windowUnit(8.8,-D/2+.2,0),windowUnit(-W/
 /* karpet + sofa lounge */
 const rug=cyl(3.4,3.4,.07,0x14532D,.5,.04,2.6);rug.scale.z=.72;
 function sofa(x,z,ry,c){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
-box(3.2,.75,1.25,c,0,.55,0,g);box(3.2,1.05,.32,c,0,1.15,-.5,g);
-box(.4,.95,1.25,c,-1.55,.85,0,g);box(.4,.95,1.25,c,1.55,.85,0,g);
-box(1.35,.22,1.05,0x1e6b3c,-.72,.98,.05,g);box(1.35,.22,1.05,0x1e6b3c,.72,.98,.05,g);
-box(.55,.55,.18,0xFF7900,-1.05,1.25,-.28,g);box(.55,.55,.18,0xf2c14e,1.05,1.25,-.28,g);return g}
+box(3.2,.55,1.25,c,0,.38,0,g);box(3.2,.95,.32,c,0,.95,-.5,g);
+box(.4,.8,1.25,c,-1.55,.68,0,g);box(.4,.8,1.25,c,1.55,.68,0,g);
+box(1.35,.2,1.05,0x2a7f62,-.72,.71,.05,g);box(1.35,.2,1.05,0x2a7f62,.72,.71,.05,g);
+box(.55,.55,.18,0xFF7900,-1.05,1.02,-.28,g);box(.55,.55,.18,0xf2c14e,1.05,1.02,-.28,g);return g}
 sofa(.5,4.6,Math.PI,0x14532D);sofa(6.2,4.6,-Math.PI/2,0x175e35);
 box(1.9,.14,1,0x8a5a2b,.5,.52,3.1);box(.12,.5,.8,0x6b4423,-.3,.26,3.1);box(.12,.5,.8,0x6b4423,1.3,.26,3.1);
 cyl(.16,.13,.3,0xffffff,.1,.75,3.1);box(.5,.08,.36,0xc21847,.85,.63,3.15);
@@ -193,13 +194,13 @@ box(2.5,.14,1.15,exec?0x9a6a3a:0xc98d54,0,1.02,0,g);
 monitor(g,div.id==='pandir'?-.42:0,1.1,-.28,0,div,div.id==='pandir');
 if(div.id==='pandir')monitor(g,.78,1.1,-.2,-.35,div,false);
 box(.95,.05,.36,0x243447,-.12,1.12,.18,g);
-for(let i=0;i<10;i++)box(.07,.02,.07,0x3d5875,-.52+i*.09,1.15,.13,g);
+for(let i=0;i<3;i++)box(.82,.02,.07,0x3d5875,-.12,1.15,.08+i*.1,g);
 const mouse=sph(.11,0x243447,.66,1.13,.22,g);mouse.scale.set(.85,.45,1.25);
 box(.5,.02,.42,0x334155,.66,1.1,.22,g);
 cyl(.09,.07,.2,div.color,.95,1.2,.25,g);box(.42,.06,.3,0xffffff,-.9,1.12,.25,g);
 /* kursi */
 const ch=new THREE.Group();ch.position.set(0,0,.84);g.add(ch);
-box(.78,.13,.72,div.color,0,.62,0,ch);box(.78,.95,.13,div.color,0,1.18,.34,ch);
+const chairC=div.id==='gita'?0x475569:div.color;box(.78,.13,.72,chairC,0,.62,0,ch);box(.78,.95,.13,chairC,0,1.18,.34,ch);
 cyl(.06,.06,.55,0x334155,0,.32,0,ch);
 for(let i=0;i<5;i++){const a=i/5*Math.PI*2;box(.42,.06,.09,0x334155,Math.cos(a)*.24,.06,Math.sin(a)*.24,ch).rotation.y=-a}
 desks[div.id]={group:g,x,z,ry,seat:new THREE.Vector3(x,0,z).add(new THREE.Vector3(Math.sin(ry)*.84,0,Math.cos(ry)*.84))};
@@ -261,6 +262,10 @@ cyl(.62,.62,.16,0x14532D,0,1.85,0,g);cyl(.5,.5,.14,0x1e6b3c,.75,1.05,.3,g);
 cyl(.55,.45,.22,0xec4899,1.5,.12,.7,g);cyl(.48,.4,.2,0x06b6d4,2.5,.11,-.2,g);
 cyl(.22,.17,.16,0xffffff,1.6,.08,-.75,g);cyl(.22,.17,.16,0x9fd3f2,2.15,.08,-.8,g);
 sph(.17,0xec4899,.4,.17,1.3,g)})();
+/* optimasi Android: props kecil + lantai/dinding tidak ikut shadow pass */
+scene.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.computeBoundingSphere();
+const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius:1;
+if(r<.42||r>6)o.castShadow=false}});
 /* karakter chibi 3D */
 function labelSprite(text,css){const c=canvasTex(320,84,(g,w,h)=>{g.fillStyle='rgba(10,24,44,.88)';
 g.beginPath();g.roundRect?g.roundRect(30,10,260,58,29):g.rect(30,10,260,58);g.fill();
@@ -335,13 +340,13 @@ if(!p||!p.glb)return;
 const want=glbDesired(p),g=p.glb;
 if(want!==g.current&&g.actions[want]){
 const prev=g.actions[g.current],next=g.actions[want];
-next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(.25).play();
-if(prev&&prev!==next)prev.fadeOut(.25);
+next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(.38).play();
+if(prev&&prev!==next)prev.fadeOut(.38);
 g.current=want}
 if(g.actions.walking)g.actions.walking.setEffectiveTimeScale(
 Math.max(.55,Math.min(1.35,(p.speed||1.4)/1.55)));
-const targetY=(want==='sitting'&&p.act!=='kerja')?-.30:0;
-g.root.position.y+=(targetY-g.root.position.y)*Math.min(1,dt*7);
+const targetY=want==='typing'?.06:(want==='sitting'?.20:0);
+g.root.position.y+=(targetY-g.root.position.y)*Math.min(1,dt*5);
 g.mixer.update(dt)}
 if(glbEnabled&&THREE.GLTFLoader&&THREE.SkeletonUtils){
 const glbPerson=byId[GLB_TEST_ID];
@@ -661,7 +666,7 @@ camera.position.set(target.x+dist*Math.sin(pol)*Math.sin(az),target.y+dist*Math.
 camera.lookAt(target)}
 function setNight(n){night=n;document.getElementById('bNight').classList.toggle('on',n);
 scene.background.set(n?0x0a1e42:0x9fd3f2);scene.fog.color.set(n?0x0a1e42:0x9fd3f2);
-hemi.intensity=n?.42:.95;sun.intensity=n?.22:1.05;warm.intensity=n?1.15:0;stars.material.opacity=n?.95:0;
+hemi.intensity=n?.55:1.08;sun.intensity=n?.25:.92;fill.intensity=n?.16:.34;warm.intensity=n?1.05:0;stars.material.opacity=n?.95:0;
 skies.forEach(s=>s.draw(n));lamps.forEach(l=>l.material.color.set(n?0xffd27a:0xffe9b8));
 clouds.children.forEach(g=>g.children.forEach(m=>m.material.color.set(n?0x8fa8c8:0xffffff)))}
 const hourWIB=parseInt(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta',hour:'numeric',hour12:false}));

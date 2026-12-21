@@ -17,3 +17,9 @@ dimuat, dan uji ini bisa dimatikan dengan membuka halaman memakai
 parameter `?glb=off`. Varian pria `models/karyawan-pria.gltf` sudah
 disiapkan dari rig yang sama tetapi belum diterapkan ke karyawan lain.
 Generator asetnya ada di `models/generate_karakter.py`.
+
+Penyempurnaan karakter uji Gita (21 Des 2026): outfit ungu kontras
+kursi/sofa, wajah lebih terbaca, kepala mengetik tegak, sofa
+ergonomis dan posisi duduk disesuaikan, pencahayaan lebih merata,
+crossfade animasi lebih halus, draw call keyboard dan shadow pass
+dikurangi. Karakter lain belum diganti, menunggu persetujuan akhir.

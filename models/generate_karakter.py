@@ -307,36 +307,36 @@ def build_character(cfg):
     # wajah: mata besar + iris + pupil + highlight, alis, hidung, mulut, pipi
     for sgn in (-1, 1):
         ex = 0.205 * sgn
-        m.ellipsoid(1, (ex, 1.82, 0.465), (0.105, 0.135, 0.055), hexrgb("#ffffff"),
+        m.ellipsoid(1, (ex, 1.82, 0.465), (0.122, 0.155, 0.058), hexrgb("#ffffff"),
                     W("Head"), region="acc", seg_u=13, seg_v=10)
-        m.ellipsoid(1, (ex, 1.815, 0.505), (0.062, 0.088, 0.035), hexrgb(cfg["iris"]),
+        m.ellipsoid(1, (ex, 1.815, 0.508), (0.076, 0.104, 0.038), hexrgb(cfg["iris"]),
                     W("Head"), region="acc", seg_u=11, seg_v=9)
-        m.ellipsoid(1, (ex, 1.815, 0.532), (0.030, 0.045, 0.02), hexrgb("#14100e"),
+        m.ellipsoid(1, (ex, 1.815, 0.535), (0.039, 0.056, 0.022), hexrgb("#14100e"),
                     W("Head"), region="acc", seg_u=10, seg_v=8)
-        m.ellipsoid(1, (ex - 0.028, 1.865, 0.545), (0.020, 0.020, 0.012),
+        m.ellipsoid(1, (ex - 0.032, 1.872, 0.55), (0.026, 0.026, 0.014),
                     hexrgb("#ffffff"), W("Head"), region="acc", seg_u=8, seg_v=6)
         m.tube(1, [(ex - 0.11 * sgn, 2.005, 0.46), (ex, 2.04, 0.485),
-                   (ex + 0.11 * sgn, 2.00, 0.455)], 0.022, 0.018, shade(hair, 0.85),
+                   (ex + 0.11 * sgn, 2.00, 0.455)], 0.030, 0.025, shade(hair, 0.8),
                W("Head"), region="hair", radial=7)  # alis
-        m.ellipsoid(0, (0.34 * sgn, 1.635, 0.42), (0.11, 0.065, 0.045),
-                    hexrgb("#f2a0a0"), W("Head"), region="skin", seg_u=10, seg_v=8, ao=0.96)
+        m.ellipsoid(0, (0.345 * sgn, 1.63, 0.43), (0.13, 0.078, 0.05),
+                    hexrgb("#ef8f8f"), W("Head"), region="skin", seg_u=10, seg_v=8, ao=0.96)
     m.ellipsoid(0, (0, 1.695, 0.525), (0.045, 0.065, 0.045), shade(skin, 0.94),
                 W("Head"), region="skin", seg_u=10, seg_v=8)  # hidung
-    m.tube(0, [(-0.085, 1.585, 0.475), (-0.04, 1.545, 0.50), (0, 1.535, 0.51),
-               (0.04, 1.545, 0.50), (0.085, 1.585, 0.475)], 0.020, 0.020,
-           hexrgb("#a84f42"), W("Head"), region="skin", radial=7)
+    m.tube(0, [(-0.10, 1.59, 0.475), (-0.05, 1.54, 0.505), (0, 1.53, 0.515),
+               (0.05, 1.54, 0.505), (0.10, 1.59, 0.475)], 0.026, 0.026,
+           hexrgb("#9c4034"), W("Head"), region="skin", radial=7)
 
     # --- rambut bervolume: massa utama + poni + helai ---
     if female:
         m.ellipsoid(1, (0, 1.92, -0.13), (0.595, 0.56, 0.55), hair, W("Head"),
                     region="hair", seg_u=20, seg_v=15)
         for i, fx in enumerate((-0.30, 0.0, 0.30)):  # poni bergelombang
-            m.ellipsoid(1, (fx, 2.13 - abs(fx) * 0.12, 0.34), (0.24, 0.20, 0.22),
+            m.ellipsoid(1, (fx, 2.20 - abs(fx) * 0.12, 0.28), (0.24, 0.18, 0.20),
                         shade(hair, 1.04), W("Head"), region="hair",
                         seg_u=13, seg_v=10, rot=(0.35, 0, fx * 0.5))
         for sgn in (-1, 1):  # helai samping panjang
             for k in range(3):
-                x = (0.50 + k * 0.055) * sgn; z = -0.02 - k * 0.13
+                x = (0.545 + k * 0.055) * sgn; z = -0.06 - k * 0.13
                 m.tube(1, [(x * 0.92, 2.05, z + 0.10), (x, 1.62, z), (x * 0.97, 1.20, z - 0.02),
                            (x * 0.90, 0.94, z + 0.03)], 0.105 - k * 0.018, 0.045,
                        shade(hair, 0.94 + k * 0.05), W("Head"), region="hair", radial=8)
@@ -361,12 +361,12 @@ def build_character(cfg):
 
     if cfg.get("glasses"):
         for sgn in (-1, 1):
-            m.torus(2, (0.205 * sgn, 1.82, 0.545), 0.145, 0.018, hexrgb("#1f2937"),
+            m.torus(2, (0.205 * sgn, 1.82, 0.555), 0.155, 0.022, hexrgb("#1f2937"),
                     W("Head"), region="acc", seg_u=18, seg_v=6)
             m.tube(2, [(0.35 * sgn, 1.86, 0.52), (0.52 * sgn, 1.84, 0.18),
-                       (0.54 * sgn, 1.80, -0.02)], 0.014, 0.014, hexrgb("#1f2937"),
+                       (0.54 * sgn, 1.80, -0.02)], 0.019, 0.019, hexrgb("#1f2937"),
                    W("Head"), region="acc", radial=6)
-        m.tube(2, [(-0.07, 1.87, 0.55), (0.07, 1.87, 0.55)], 0.015, 0.015,
+        m.tube(2, [(-0.055, 1.88, 0.565), (0.055, 1.88, 0.565)], 0.021, 0.021,
                hexrgb("#1f2937"), W("Head"), region="acc", radial=6)
     return m
 
@@ -428,7 +428,7 @@ def clip_keys(name):
             t = i * 0.6; s = math.sin(i / 4 * 2 * math.pi)
             keys.append((t, pose(
                 Spine=(0.02 * s, 0, 0), Chest=(0.025 * s, 0.03 * s, 0),
-                Head=(0.03 * s, 0.10 * math.sin(i / 4 * 2 * math.pi + 0.7), 0.02 * s),
+                Head=(0.02 * s, 0.06 * math.sin(i / 4 * 2 * math.pi + 0.7), 0.015 * s),
                 UpperArmL=(0.05 * s, 0, 0.04), UpperArmR=(-0.05 * s, 0, -0.04),
                 ForearmL=(-0.10 - 0.03 * s, 0, 0), ForearmR=(-0.10 + 0.03 * s, 0, 0)),
                 0.62 + 0.012 * s, 0.0))
@@ -457,17 +457,17 @@ def clip_keys(name):
             t = i * (0.2 if typing else 0.5)
             ph = i / (n - 1) * 2 * math.pi; s = math.sin(ph * (3 if typing else 1))
             if typing:
-                arm_l, arm_r = -1.16 + 0.05 * s, -1.16 - 0.05 * s
-                fore_l, fore_r = 0.36 + 0.10 * math.sin(ph * 3 + 1.2), 0.36 + 0.10 * math.cos(ph * 3)
+                arm_l, arm_r = -1.28 + 0.04 * s, -1.28 - 0.04 * s
+                fore_l, fore_r = 0.18 + 0.08 * math.sin(ph * 3 + 1.2), 0.18 + 0.08 * math.cos(ph * 3)
                 hand_l, hand_r = -0.25 + 0.16 * math.sin(ph * 6), -0.25 + 0.16 * math.cos(ph * 6)
-                chest, head = (0.17 + 0.015 * s, 0.02 * s, 0), (0.13, 0.05 * math.sin(ph), 0)
+                chest, head = (0.08 + 0.01 * s, 0.015 * s, 0), (-0.04, 0.03 * math.sin(ph), 0)
             else:
                 arm_l = arm_r = -0.52 + 0.03 * s
                 fore_l = fore_r = -0.40
                 hand_l = hand_r = -0.10
-                chest, head = (0.05 + 0.02 * s, 0.04 * s, 0), (0.02, 0.09 * math.sin(ph + 0.5), 0)
+                chest, head = (0.03 + 0.015 * s, 0.03 * s, 0), (-0.01, 0.06 * math.sin(ph + 0.5), 0)
             keys.append((t, pose(
-                Spine=(0.06, 0, 0), Chest=chest, Head=head,
+                Spine=(0.03, 0, 0), Chest=chest, Head=head,
                 UpperArmL=(arm_l, 0, 0.10), UpperArmR=(arm_r, 0, -0.10),
                 ForearmL=(fore_l, 0, 0.06), ForearmR=(fore_r, 0, -0.06),
                 HandL=(hand_l, 0, 0), HandR=(hand_r, 0, 0),
@@ -573,11 +573,11 @@ def build_gltf(mesh, cfg, atlas_png, atlas_size, embedded_image_uri=None):
 
     mats = [
         {"name": "KainKulit", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
-         "metallicFactor": 0.0, "roughnessFactor": 0.78}},
+         "metallicFactor": 0.0, "roughnessFactor": 0.86}},
         {"name": "RambutMata", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
-         "metallicFactor": 0.0, "roughnessFactor": 0.42}},
+         "metallicFactor": 0.0, "roughnessFactor": 0.62}},
         {"name": "Aksesoris", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
-         "metallicFactor": 0.18, "roughnessFactor": 0.45}},
+         "metallicFactor": 0.05, "roughnessFactor": 0.55}},
     ]
     image = {"mimeType": "image/png", "name": "atlas"}
     if image_view is not None: image["bufferView"] = image_view
@@ -629,8 +629,8 @@ def write_assets(cfg):
 
 CONFIGS = [
     {"id": "gita", "file": "karyawan-gita", "name": "Gita", "gender": "female",
-     "skin": "#f6cfa8", "hair": "#26303c", "iris": "#4a2c17", "main": "#1e7a46",
-     "dark": "#14532d", "inner": "#ffffff", "pants": "#2f3e55", "shoe": "#26303c",
+     "skin": "#f6cfa8", "hair": "#26303c", "iris": "#4a2c17", "main": "#5b21b6",
+     "dark": "#3b1470", "inner": "#ffffff", "pants": "#2f3e55", "shoe": "#26303c",
      "glasses": True},
     {"id": "pria", "file": "karyawan-pria", "name": "KaryawanPria", "gender": "male",
      "skin": "#e8b088", "hair": "#1a1a1a", "iris": "#2b1a12", "main": "#1f3a5f",
