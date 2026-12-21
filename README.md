@@ -41,3 +41,7 @@ diambil dari endpoint terfilter Supabase `kantor_status_publik`
 memakai karakter glTF skeletal identitas berbeda (gaya rambut,
 warna, kacamata per divisi), fallback `?glb=off` tetap. Awan tepi
 dikecilkan/dijauhkan. Model pria generik live tidak diganti.
+
+Struktur tim (ACC Datuk 22 Des 2026): kantor 8 divisi total 43 tim.
+Divisi GitHub (Gita) 5 tim: Repo & Deploy, Sinkron Space–GitHub,
+Karakter & Rambut 3D, QC Visual & Regresi, Ruang & Lingkungan 3D.
