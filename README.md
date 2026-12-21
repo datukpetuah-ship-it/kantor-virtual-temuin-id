@@ -23,3 +23,13 @@ kursi/sofa, wajah lebih terbaca, kepala mengetik tegak, sofa
 ergonomis dan posisi duduk disesuaikan, pencahayaan lebih merata,
 crossfade animasi lebih halus, draw call keyboard dan shadow pass
 dikurangi. Karakter lain belum diganti, menunggu persetujuan akhir.
+
+Perbaikan teknis karakter uji (21 Des 2026): aktivitas cek HP kini
+mengikuti spot-nya (berdiri = pose berdiri, duduk = pose duduk, tidak
+ada lagi duduk melayang) dan posisi pinggul saat mengetik dikoreksi
+tepat di permukaan dudukan kursi. Generator juga menyiapkan fondasi
+variasi gaya rambut karyawan lewat `hair_style` di config
+(`HAIR_STYLES_FEMALE`/`HAIR_STYLES_MALE` di `models/generate_karakter.py`):
+13 gaya perempuan dan 12 gaya laki-laki, satu rig/material yang sama.
+Konsep ini belum diterapkan ke seluruh karyawan, menunggu persetujuan
+akhir.

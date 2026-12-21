@@ -2,7 +2,8 @@
 """Generator karakter karyawan chibi TEMUIN.ID (GLB + glTF tertanam).
 
 Aset orisinal prosedural-terparameter: satu rig/skeleton dipakai varian
-pria/wanita, warna kulit/rambut/pakaian dan aksesoris diganti lewat config.
+pria/wanita, warna kulit/rambut/pakaian, gaya rambut (hair_style) dan aksesoris
+diganti lewat config; daftar gaya di HAIR_STYLES_FEMALE/MALE.
 Tidak butuh package.json/build tool. Jalankan: python3 generate_karakter.py
 Menghasilkan karyawan-gita (wanita) dan karyawan-pria (pria), masing-masing
 .glb (biner) dan .gltf (teks, buffer+tekstur tertanam base64) yang setara.
@@ -213,6 +214,241 @@ class Mesh:
     def triangles(self):
         return sum(len(d["idx"]) // 3 for d in self.groups)
 
+# ---------------------------------------------------------------- rambut
+# Konsep variasi gaya rambut "Fashionable Modern Digital Creative Team"
+# (ACC Datuk 21 Des 2026 23.31 WIB). Fondasi saja: gaya dipilih lewat
+# cfg["hair_style"], default mempertahankan tampilan Gita/pria yang live.
+# Semua gaya menempel joint Head (ikut gerak kepala), 1 primitive/material
+# rambut yang sama, tanpa mesh/material baru. Siluet dibentuk massa utama +
+# poni/fringe + helai tube berlayer agar tidak terlihat helm/plastik dan
+# tidak menutupi wajah/kacamata.
+HAIR_STYLES_FEMALE = ["long_layered", "korean", "bob", "short_bob",
+                      "wolf_cut", "butterfly", "wavy_curly", "ponytail",
+                      "high_ponytail", "half_up", "shaggy", "straight_bangs",
+                      "edgy_short"]
+HAIR_STYLES_MALE = ["classic", "two_block", "textured_crop", "mullet",
+                    "middle_part", "comma", "messy_fringe", "undercut",
+                    "low_fade", "taper_fade", "wavy_curly_m",
+                    "medium_layered", "short_textured"]
+
+def build_hair(m, cfg, hair):
+    """Rambut satu karakter dari cfg['hair_style'] (default per gender)."""
+    female = cfg["gender"] == "female"
+    style = cfg.get("hair_style") or ("long_layered" if female else "classic")
+    W = lambda j: [(j, 1.0)]
+    H = W("Head")
+
+    def cap(cy=1.92, cz=-0.13, rx=0.595, ry=0.56, rz=0.55, f=1.0):
+        m.ellipsoid(1, (0, cy, cz), (rx, ry, rz), shade(hair, f), H,
+                    region="hair", seg_u=20, seg_v=15)
+
+    def fringe(pieces, cy=2.20, cz=0.28, ry=0.18, rz=0.20, tilt=0.35):
+        for fx, w in pieces:
+            m.ellipsoid(1, (fx, cy - abs(fx) * 0.12, cz), (w, ry, rz),
+                        shade(hair, 1.04), H, region="hair",
+                        seg_u=13, seg_v=10, rot=(tilt, 0, fx * 0.5))
+
+    def side_strands(length=0.94, n=3, wave=0.0, r0=0.105, x0=0.545):
+        for sgn in (-1, 1):
+            for k in range(n):
+                x = (x0 + k * 0.055) * sgn; z = -0.06 - k * 0.13
+                wv = wave * (1 if k % 2 else -1)
+                m.tube(1, [(x * 0.92, 2.05, z + 0.10),
+                           (x + wv, (2.05 + length) / 2 + 0.12, z),
+                           (x * 0.97 - wv, length + 0.26, z - 0.02),
+                           (x * 0.90, length, z + 0.03)],
+                       r0 - k * 0.018, 0.045, shade(hair, 0.94 + k * 0.05),
+                       H, region="hair", radial=8)
+
+    def back_strands(length=0.92, n=4, wave=0.0, r0=0.115):
+        for k in range(n):
+            x = -0.33 + k * (0.66 / max(1, n - 1))
+            wv = wave * (1 if k % 2 else -1)
+            m.tube(1, [(x, 2.08, -0.42), (x * 1.08 + wv, (2.08 + length) / 2, -0.52),
+                       (x * 1.05 - wv, length + 0.24, -0.48),
+                       (x * 0.95, length, -0.40)],
+                   r0, 0.05, shade(hair, 0.90 + k * 0.04), H,
+                   region="hair", radial=8)
+
+    def tail(top_y=2.05, length=1.05, x=0.0, r0=0.16):
+        m.tube(1, [(x, top_y, -0.42), (x * 1.2, top_y - 0.35, -0.58),
+                   (x * 1.1, (top_y + length) / 2, -0.55), (x, length, -0.44)],
+               r0, 0.055, shade(hair, 0.95), H, region="hair", radial=9)
+        m.torus(2, (x, top_y - 0.02, -0.44), 0.13, 0.035,
+                hexrgb(cfg.get("hair_tie", "#f2c14e")), H, region="acc",
+                rot=(0.5, 0, 0), seg_u=14, seg_v=6)
+
+    def curls(length=1.15, rows=3):
+        for sgn in (-1, 1):
+            for k in range(rows):
+                x = (0.52 + k * 0.07) * sgn
+                pts = [(x * 0.9, 2.08, -0.02 - k * 0.14)]
+                y = 1.92
+                while y > length:
+                    pts.append((x + 0.045 * sgn * (1 if len(pts) % 2 else -1),
+                                y, -0.04 - k * 0.14))
+                    y -= 0.17
+                pts.append((x * 0.95, length, -0.06 - k * 0.14))
+                m.tube(1, pts, 0.085, 0.05, shade(hair, 0.93 + k * 0.05), H,
+                       region="hair", radial=8)
+
+    def spikes(n=7, cy=2.28, spread=0.42, lean=0.30):
+        for i in range(n):
+            fx = -spread + 2 * spread * i / max(1, n - 1)
+            m.ellipsoid(1, (fx, cy - abs(fx) * 0.18, 0.16 - abs(fx) * 0.25),
+                        (0.13, 0.20, 0.15), shade(hair, 1.03), H,
+                        region="hair", seg_u=10, seg_v=8,
+                        rot=(lean, 0, -fx * 0.9))
+
+    # ---- perempuan ----
+    if style == "long_layered":            # default Gita (live, persis lama)
+        m.ellipsoid(1, (0, 1.92, -0.13), (0.595, 0.56, 0.55), hair, H,
+                    region="hair", seg_u=20, seg_v=15)
+        for fx in (-0.30, 0.0, 0.30):
+            m.ellipsoid(1, (fx, 2.20 - abs(fx) * 0.12, 0.28), (0.24, 0.18, 0.20),
+                        shade(hair, 1.04), H, region="hair",
+                        seg_u=13, seg_v=10, rot=(0.35, 0, fx * 0.5))
+        for sgn in (-1, 1):
+            for k in range(3):
+                x = (0.545 + k * 0.055) * sgn; z = -0.06 - k * 0.13
+                m.tube(1, [(x * 0.92, 2.05, z + 0.10), (x, 1.62, z),
+                           (x * 0.97, 1.20, z - 0.02), (x * 0.90, 0.94, z + 0.03)],
+                       0.105 - k * 0.018, 0.045, shade(hair, 0.94 + k * 0.05),
+                       H, region="hair", radial=8)
+        for k in range(4):
+            x = -0.33 + k * 0.22
+            m.tube(1, [(x, 2.08, -0.42), (x * 1.08, 1.60, -0.52),
+                       (x * 1.05, 1.16, -0.48), (x * 0.95, 0.92, -0.40)],
+                   0.115, 0.05, shade(hair, 0.90 + k * 0.04), H,
+                   region="hair", radial=8)
+        m.ellipsoid(2, (0.34, 2.16, 0.30), (0.055, 0.055, 0.03),
+                    hexrgb("#f2c14e"), H, region="acc", seg_u=10, seg_v=8)
+    elif style == "korean":                # curtain bangs, gelombang lembut
+        cap(cz=-0.15); fringe([(-0.34, 0.22), (0.34, 0.22)], cy=2.16, cz=0.24)
+        side_strands(1.02, wave=0.05); back_strands(1.00, wave=0.05)
+    elif style in ("bob", "short_bob"):
+        ln = 1.42 if style == "bob" else 1.56
+        cap(cy=1.88, rx=0.63, ry=0.60, rz=0.57)
+        fringe([(-0.26, 0.23), (0.02, 0.24), (0.28, 0.22)], cy=2.18)
+        side_strands(ln, n=2, r0=0.135, x0=0.52); back_strands(ln - 0.04, n=5, r0=0.12)
+    elif style == "wolf_cut":              # layer shaggy, ekor tipis
+        cap(cy=1.96, ry=0.52)
+        fringe([(-0.32, 0.20), (-0.10, 0.21), (0.14, 0.21), (0.34, 0.19)],
+               cy=2.14, ry=0.15)
+        spikes(n=6, cy=2.30, spread=0.38)
+        side_strands(1.10, n=3, wave=0.04, r0=0.09)
+        back_strands(1.02, n=5, wave=0.04, r0=0.09)
+    elif style == "butterfly":             # layer muka membingkai wajah
+        cap(cz=-0.14); fringe([(-0.36, 0.20), (0.36, 0.20)], cy=2.12, cz=0.22)
+        for sgn in (-1, 1):                # layer depan pendek membingkai
+            m.tube(1, [(0.40 * sgn, 2.10, 0.18), (0.56 * sgn, 1.82, 0.10),
+                       (0.55 * sgn, 1.52, 0.02)], 0.10, 0.055,
+                   shade(hair, 1.0), H, region="hair", radial=8)
+        side_strands(0.98); back_strands(0.96)
+    elif style == "wavy_curly":
+        cap(cy=1.94, rx=0.62, ry=0.58, rz=0.57)
+        fringe([(-0.28, 0.22), (0.0, 0.23), (0.28, 0.22)], cy=2.18)
+        curls(1.08); back_strands(1.10, wave=0.07)
+    elif style in ("ponytail", "high_ponytail"):
+        cap(cy=1.94, cz=-0.10, ry=0.54)
+        fringe([(-0.28, 0.22), (0.0, 0.23), (0.28, 0.22)], cy=2.20)
+        side_strands(1.66, n=2, r0=0.07)  # anak rambut sisi pendek
+        tail(top_y=2.38 if style == "high_ponytail" else 2.08,
+             length=1.18 if style == "high_ponytail" else 1.02)
+    elif style == "half_up":
+        cap(cz=-0.13); fringe([(-0.30, 0.23), (0.30, 0.23)], cy=2.16, cz=0.25)
+        side_strands(1.00); back_strands(0.98)
+        tail(top_y=2.30, length=1.45, r0=0.11)   # ikatan atas, bawah tergerai
+    elif style == "shaggy":
+        cap(cy=1.94, ry=0.55)
+        fringe([(-0.34, 0.19), (-0.12, 0.20), (0.12, 0.20), (0.34, 0.19)],
+               cy=2.12, ry=0.14)
+        spikes(n=5, cy=2.26, spread=0.34, lean=0.4)
+        side_strands(1.28, wave=0.05, r0=0.10); back_strands(1.24, wave=0.05)
+    elif style == "straight_bangs":        # lurus panjang, poni rata
+        cap(cz=-0.14)
+        m.ellipsoid(1, (0, 2.16, 0.32), (0.44, 0.15, 0.16), shade(hair, 1.04),
+                    H, region="hair", seg_u=15, seg_v=9, rot=(0.30, 0, 0))
+        side_strands(0.90, r0=0.10); back_strands(0.88, n=5)
+    elif style == "edgy_short":
+        cap(cy=1.96, rx=0.58, ry=0.52, rz=0.54)
+        fringe([(-0.30, 0.20), (-0.05, 0.22), (0.24, 0.20)], cy=2.16, ry=0.15)
+        spikes(n=7, cy=2.32, spread=0.40)
+        side_strands(1.62, n=2, r0=0.075); back_strands(1.58, n=4, r0=0.085)
+    # ---- laki-laki ----
+    elif style == "classic":               # default pria (live, persis lama)
+        m.ellipsoid(1, (0, 1.97, -0.09), (0.575, 0.50, 0.54), hair, H,
+                    region="hair", seg_u=20, seg_v=15)
+        for fx in (-0.28, 0.02, 0.30):
+            m.ellipsoid(1, (fx, 2.20 - abs(fx) * 0.15, 0.30), (0.23, 0.16, 0.20),
+                        shade(hair, 1.05), H, region="hair",
+                        seg_u=13, seg_v=10, rot=(0.45, 0, fx * 0.6))
+        for sgn in (-1, 1):
+            m.tube(1, [(0.52 * sgn, 2.02, -0.05), (0.555 * sgn, 1.78, -0.06),
+                       (0.54 * sgn, 1.62, -0.04)], 0.09, 0.06,
+                   shade(hair, 0.95), H, region="hair", radial=8)
+    elif style == "two_block":             # atas bervolume, sisi tipis
+        cap(cy=2.02, cz=-0.08, rx=0.59, ry=0.47, rz=0.55)
+        fringe([(-0.26, 0.23), (0.04, 0.24), (0.30, 0.22)], cy=2.18, cz=0.30,
+               ry=0.17, tilt=0.5)
+        side_strands(1.78, n=1, r0=0.055, x0=0.55)
+    elif style == "textured_crop":
+        cap(cy=2.00, cz=-0.08, rx=0.575, ry=0.48, rz=0.54)
+        fringe([(-0.30, 0.20), (-0.08, 0.21), (0.16, 0.21), (0.34, 0.19)],
+               cy=2.14, cz=0.32, ry=0.14, tilt=0.55)
+        spikes(n=6, cy=2.28, spread=0.36, lean=0.5)
+        side_strands(1.74, n=1, r0=0.06, x0=0.55)
+    elif style == "mullet":                # depan pendek, belakang panjang
+        cap(cy=1.99, cz=-0.10, rx=0.58, ry=0.50, rz=0.55)
+        fringe([(-0.27, 0.22), (0.03, 0.23), (0.29, 0.21)], cy=2.18, cz=0.30,
+               ry=0.16, tilt=0.5)
+        side_strands(1.70, n=2, r0=0.07)
+        back_strands(1.18, n=5, wave=0.03, r0=0.10)
+    elif style == "middle_part":           # belah tengah curtain
+        cap(cy=1.99, cz=-0.10, rx=0.59, ry=0.51, rz=0.55)
+        fringe([(-0.36, 0.21), (0.36, 0.21)], cy=2.14, cz=0.26, ry=0.17)
+        side_strands(1.52, n=2, wave=0.03, r0=0.09)
+        back_strands(1.46, n=4, r0=0.10)
+    elif style == "comma":                 # poni koma melengkung satu sisi
+        cap(cy=2.00, cz=-0.08, rx=0.58, ry=0.49, rz=0.55)
+        m.tube(1, [(-0.34, 2.24, 0.30), (-0.05, 2.16, 0.42), (0.24, 2.06, 0.44),
+                   (0.36, 1.98, 0.40)], 0.13, 0.09, shade(hair, 1.04), H,
+               region="hair", radial=9)
+        fringe([(0.30, 0.20)], cy=2.18, cz=0.28, ry=0.15, tilt=0.5)
+        side_strands(1.72, n=1, r0=0.06, x0=0.55)
+    elif style == "messy_fringe":
+        cap(cy=1.98, cz=-0.09, rx=0.585, ry=0.51, rz=0.55)
+        fringe([(-0.34, 0.19), (-0.12, 0.21), (0.12, 0.20), (0.34, 0.18)],
+               cy=2.12, cz=0.33, ry=0.15, tilt=0.6)
+        spikes(n=8, cy=2.30, spread=0.42, lean=0.45)
+        side_strands(1.68, n=2, r0=0.07)
+    elif style in ("undercut", "low_fade", "taper_fade"):
+        top = 2.06 if style == "undercut" else 2.02
+        cap(cy=top, cz=-0.06, rx=0.56, ry=0.44, rz=0.53)
+        fringe([(-0.24, 0.22), (0.06, 0.23), (0.30, 0.21)], cy=2.20, cz=0.28,
+               ry=0.16, tilt=0.45)
+        if style != "undercut":            # fade: sisi sangat tipis bertahap
+            side_strands(1.84, n=1, r0=0.04, x0=0.545)
+    elif style == "wavy_curly_m":
+        cap(cy=1.99, cz=-0.09, rx=0.61, ry=0.53, rz=0.56)
+        fringe([(-0.28, 0.22), (0.02, 0.23), (0.30, 0.21)], cy=2.16, cz=0.30,
+               ry=0.16, tilt=0.5)
+        curls(1.52, rows=2); back_strands(1.50, wave=0.06, r0=0.10)
+    elif style == "medium_layered":
+        cap(cy=1.97, cz=-0.11, rx=0.60, ry=0.54, rz=0.56)
+        fringe([(-0.34, 0.21), (0.34, 0.21)], cy=2.13, cz=0.25, ry=0.16)
+        side_strands(1.34, n=2, wave=0.03, r0=0.125, x0=0.52)
+        back_strands(1.30, wave=0.04)
+    elif style == "short_textured":
+        cap(cy=2.01, cz=-0.07, rx=0.565, ry=0.46, rz=0.53)
+        spikes(n=7, cy=2.30, spread=0.38, lean=0.35)
+        fringe([(-0.26, 0.21), (0.04, 0.22), (0.28, 0.20)], cy=2.16, cz=0.31,
+               ry=0.14, tilt=0.55)
+        side_strands(1.76, n=1, r0=0.055, x0=0.55)
+    else:
+        raise ValueError("hair_style tidak dikenal: " + style)
+
+
 # ---------------------------------------------------------------- karakter
 def torso_weights(y):
     if y < 0.78: return [("Hips", 0.75), ("Spine", 0.25)]
@@ -326,38 +562,8 @@ def build_character(cfg):
                (0.05, 1.54, 0.505), (0.10, 1.59, 0.475)], 0.026, 0.026,
            hexrgb("#9c4034"), W("Head"), region="skin", radial=7)
 
-    # --- rambut bervolume: massa utama + poni + helai ---
-    if female:
-        m.ellipsoid(1, (0, 1.92, -0.13), (0.595, 0.56, 0.55), hair, W("Head"),
-                    region="hair", seg_u=20, seg_v=15)
-        for i, fx in enumerate((-0.30, 0.0, 0.30)):  # poni bergelombang
-            m.ellipsoid(1, (fx, 2.20 - abs(fx) * 0.12, 0.28), (0.24, 0.18, 0.20),
-                        shade(hair, 1.04), W("Head"), region="hair",
-                        seg_u=13, seg_v=10, rot=(0.35, 0, fx * 0.5))
-        for sgn in (-1, 1):  # helai samping panjang
-            for k in range(3):
-                x = (0.545 + k * 0.055) * sgn; z = -0.06 - k * 0.13
-                m.tube(1, [(x * 0.92, 2.05, z + 0.10), (x, 1.62, z), (x * 0.97, 1.20, z - 0.02),
-                           (x * 0.90, 0.94, z + 0.03)], 0.105 - k * 0.018, 0.045,
-                       shade(hair, 0.94 + k * 0.05), W("Head"), region="hair", radial=8)
-        for k in range(4):  # helai belakang
-            x = -0.33 + k * 0.22
-            m.tube(1, [(x, 2.08, -0.42), (x * 1.08, 1.60, -0.52), (x * 1.05, 1.16, -0.48),
-                       (x * 0.95, 0.92, -0.40)], 0.115, 0.05, shade(hair, 0.90 + k * 0.04),
-                   W("Head"), region="hair", radial=8)
-        m.ellipsoid(2, (0.34, 2.16, 0.30), (0.055, 0.055, 0.03), hexrgb("#f2c14e"),
-                    W("Head"), region="acc", seg_u=10, seg_v=8)  # jepit rambut
-    else:
-        m.ellipsoid(1, (0, 1.97, -0.09), (0.575, 0.50, 0.54), hair, W("Head"),
-                    region="hair", seg_u=20, seg_v=15)
-        for i, fx in enumerate((-0.28, 0.02, 0.30)):  # jambul depan
-            m.ellipsoid(1, (fx, 2.20 - abs(fx) * 0.15, 0.30), (0.23, 0.16, 0.20),
-                        shade(hair, 1.05), W("Head"), region="hair",
-                        seg_u=13, seg_v=10, rot=(0.45, 0, fx * 0.6))
-        for sgn in (-1, 1):
-            m.tube(1, [(0.52 * sgn, 2.02, -0.05), (0.555 * sgn, 1.78, -0.06),
-                       (0.54 * sgn, 1.62, -0.04)], 0.09, 0.06, shade(hair, 0.95),
-                   W("Head"), region="hair", radial=8)
+    # --- rambut: gaya dari cfg["hair_style"] (lihat build_hair) ---
+    build_hair(m, cfg, hair)
 
     if cfg.get("glasses"):
         for sgn in (-1, 1):
