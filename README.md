@@ -48,3 +48,6 @@ Karakter & Rambut 3D, QC Visual & Regresi, Ruang & Lingkungan 3D.
 Divisi Operasional & Keuangan (baru 00.29 WIB, di bawah Umar, kepala
 divisi dipegang Umar sementara) 2 tim: Pantau Uang & Claim,
 Laporan & Tenggat. Karakter Rizki hijau tua di dinding kiri.
+Kepala divisi Flip the Tag bernama Tegar di kantor/chat
+(keputusan Datuk 22 Des 2026 01.11 WIB); channel/brand tetap
+Flip the Tag.
