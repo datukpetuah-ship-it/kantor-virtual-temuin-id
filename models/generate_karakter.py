@@ -943,10 +943,10 @@ CONFIGS = [
      "skin": "#e8b088", "hair": "#111827", "iris": "#2b1a12", "main": "#eab308",
      "dark": "#a16207", "inner": "#0f2a44", "pants": "#164e63", "shoe": "#f8fafc",
      "tie": "#06b6d4", "glasses": False},
-    {"id": "ops", "file": "karyawan-ops", "name": "OpsKeuangan", "gender": "male", "hair_style": "textured_crop",
-     "skin": "#eec39a", "hair": "#2b2118", "iris": "#2b1a12", "main": "#059669",
-     "dark": "#065f46", "inner": "#ecfdf5", "pants": "#1f2937", "shoe": "#26303c",
-     "tie": "#f59e0b", "glasses": True},
+    {"id": "rizki", "file": "karyawan-rizki", "name": "Rizki", "gender": "male", "hair_style": "short_textured",
+     "skin": "#eec39a", "hair": "#2b2118", "iris": "#2b1a12", "main": "#14532d",
+     "dark": "#0b3d20", "inner": "#ecfdf5", "pants": "#1f2937", "shoe": "#26303c",
+     "tie": "#f59e0b", "glasses": False},
 ]
 
 if __name__ == "__main__":

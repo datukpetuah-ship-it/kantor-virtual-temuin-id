@@ -83,7 +83,7 @@ const DIVS=[
 {id:'novel',name:'Novel',role:'Divisi Novel',color:0x8B5CF6,css:'#8B5CF6',teams:3,hair:'short',hairC:0x222222,skin:0xeab98f,glasses:1},
 {id:'pandir',name:'Pandir',role:'Kreator CapCut',color:0xEAB308,css:'#EAB308',teams:0,hair:'hood',hairC:0xEAB308,skin:0xe8b088},
 {id:'gita',name:'Gita',role:'Divisi GitHub',color:0x7c3aed,css:'#7c3aed',teams:5,hair:'long',hairC:0x1f2937,skin:0xf2c49b},
-{id:'ops',name:'Ops',role:'Operasional & Keuangan',color:0x059669,css:'#059669',teams:2,hair:'short',hairC:0x2b2118,skin:0xeec39a,glasses:1}];
+{id:'rizki',name:'Rizki',role:'Operasional & Keuangan',color:0x14532D,css:'#14532D',teams:2,hair:'short',hairC:0x2b2118,skin:0xeec39a}];
 let statusData={};DIVS.forEach(d=>statusData[d.id]={status:'santai',activity:'Lagi santai di kantor'});
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
@@ -214,7 +214,7 @@ desk(DIVS[2],.6,-5.9,0);desk(DIVS[3],3.6,-5.9,0);desk(DIVS[4],6.6,-5.9,0);desk(D
 desk(DIVS[6],-9.5,.2,Math.PI/2);
 /* gita divisi github di dinding kanan */
 desk(DIVS[7],9.5,-2.8,-Math.PI/2);
-/* ops & keuangan di dinding kiri, di bawah pandir; kepala divisi dipegang Umar sementara */
+/* Rizki (Operasional & Keuangan) di dinding kiri, di bawah Pandir */
 desk(DIVS[8],-9.5,3.6,Math.PI/2);
 /* rak buku */
 (function(){const g=new THREE.Group();g.position.set(-10.35,0,-4.6);g.rotation.y=Math.PI/2;scene.add(g);
@@ -330,7 +330,7 @@ const byId={};people.forEach(p=>byId[p.div.id]=p);
    berhasil dimuat, dan kembali tampil bila muat gagal / ?glb=off.
    State kantor lama (mode/act/pathfinding) tidak diubah; animasi GLB
    hanya mengikuti state itu. */
-const GLB_FILES={maya:'models/karyawan-maya.gltf',umar:'models/karyawan-umar.gltf',dian:'models/karyawan-dian.gltf',flip:'models/karyawan-flip.gltf',ines:'models/karyawan-ines.gltf',novel:'models/karyawan-novel.gltf',pandir:'models/karyawan-pandir.gltf',gita:'models/karyawan-gita.gltf',ops:'models/karyawan-ops.gltf'};
+const GLB_FILES={maya:'models/karyawan-maya.gltf',umar:'models/karyawan-umar.gltf',dian:'models/karyawan-dian.gltf',flip:'models/karyawan-flip.gltf',ines:'models/karyawan-ines.gltf',novel:'models/karyawan-novel.gltf',pandir:'models/karyawan-pandir.gltf',gita:'models/karyawan-gita.gltf',rizki:'models/karyawan-rizki.gltf'};
 const glbEnabled=new URLSearchParams(location.search).get('glb')!=='off';
 window.__kantorStats={glb:false,glbCount:0,calls:0,triangles:0};
 function glbDesired(p){
@@ -416,7 +416,7 @@ const noGo=[
 {x:1.05,z:-6.05,w:19.7,d:2.1},   /* strip belakang deretan meja + eksekutif */
 {x:-10.15,z:.2,w:1.7,d:3.4},     /* belakang meja Pandir dinding kiri */
 {x:10.15,z:-2.8,w:1.7,d:3.4},  /* belakang meja Gita dinding kanan */
-{x:-10.15,z:3.6,w:1.7,d:3.4}];  /* belakang meja Ops dinding kiri */
+{x:-10.15,z:3.6,w:1.7,d:3.4}];  /* belakang meja Rizki dinding kiri */
 function inNoGo(x,z,pad){pad=pad||0;
 return noGo.some(o=>Math.abs(x-o.x)<o.w/2+pad&&Math.abs(z-o.z)<o.d/2+pad)}
 function blocked(x,z,pad){pad=pad==null?RAD:pad;

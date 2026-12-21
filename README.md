@@ -47,4 +47,4 @@ Divisi GitHub (Gita) 5 tim: Repo & Deploy, Sinkron Space–GitHub,
 Karakter & Rambut 3D, QC Visual & Regresi, Ruang & Lingkungan 3D.
 Divisi Operasional & Keuangan (baru 00.29 WIB, di bawah Umar, kepala
 divisi dipegang Umar sementara) 2 tim: Pantau Uang & Claim,
-Laporan & Tenggat. Karakter Ops hijau zamrud di dinding kiri.
+Laporan & Tenggat. Karakter Rizki hijau tua di dinding kiri.
