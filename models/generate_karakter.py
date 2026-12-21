@@ -842,8 +842,36 @@ CONFIGS = [
      "skin": "#e8b088", "hair": "#1a1a1a", "iris": "#2b1a12", "main": "#1f3a5f",
      "dark": "#16283f", "inner": "#eef4fb", "pants": "#334155", "shoe": "#3b2a1e",
      "tie": "#c2410c", "glasses": False},
+    {"id": "maya", "file": "karyawan-maya", "name": "Maya", "gender": "female", "hair_style": "butterfly",
+     "skin": "#f8d7b8", "hair": "#3a2317", "iris": "#4a2c17", "main": "#db2777",
+     "dark": "#9d174d", "inner": "#ffffff", "pants": "#3b2f4a", "shoe": "#26303c", "glasses": False},
+    {"id": "umar", "file": "karyawan-umar", "name": "Umar", "gender": "male", "hair_style": "comma",
+     "skin": "#eec39a", "hair": "#14181f", "iris": "#2b1a12", "main": "#ea580c",
+     "dark": "#9a3412", "inner": "#fff7ed", "pants": "#1e3a5f", "shoe": "#26303c",
+     "tie": "#10243e", "glasses": True},
+    {"id": "dian", "file": "karyawan-dian", "name": "Dian", "gender": "female", "hair_style": "bob",
+     "skin": "#f6cfa8", "hair": "#5b1220", "iris": "#3b2314", "main": "#9f1239",
+     "dark": "#6d0c27", "inner": "#fff1f2", "pants": "#4a2436", "shoe": "#26303c", "glasses": True},
+    {"id": "flip", "file": "karyawan-flip", "name": "Flip", "gender": "male", "hair_style": "messy_fringe",
+     "skin": "#e8b088", "hair": "#1f2937", "iris": "#2b1a12", "main": "#0f766e",
+     "dark": "#115e59", "inner": "#fef2f2", "pants": "#334155", "shoe": "#b91c1c",
+     "tie": "#dc2626", "glasses": False},
+    {"id": "ines", "file": "karyawan-ines", "name": "Ines", "gender": "female", "hair_style": "wolf_cut",
+     "skin": "#f2c9a4", "hair": "#6d28d9", "iris": "#312e81", "main": "#0891b2",
+     "dark": "#155e75", "inner": "#ecfeff", "pants": "#1e293b", "shoe": "#26303c", "glasses": False},
+    {"id": "novel", "file": "karyawan-novel", "name": "Novel", "gender": "male", "hair_style": "medium_layered",
+     "skin": "#eec39a", "hair": "#2a1e3f", "iris": "#2b1a12", "main": "#7c3aed",
+     "dark": "#4c1d95", "inner": "#f5f3ff", "pants": "#2f2a44", "shoe": "#26303c",
+     "tie": "#f59e0b", "glasses": True},
+    {"id": "pandir", "file": "karyawan-pandir", "name": "Pandir", "gender": "male", "hair_style": "two_block",
+     "skin": "#e8b088", "hair": "#111827", "iris": "#2b1a12", "main": "#eab308",
+     "dark": "#a16207", "inner": "#0f2a44", "pants": "#164e63", "shoe": "#f8fafc",
+     "tie": "#06b6d4", "glasses": False},
 ]
 
 if __name__ == "__main__":
+    import sys
+    want = sys.argv[1:]
     for cfg in CONFIGS:
-        write_assets(cfg)
+        if not want or cfg["id"] in want:
+            write_assets(cfg)

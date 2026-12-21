@@ -33,3 +33,11 @@ variasi gaya rambut karyawan lewat `hair_style` di config
 13 gaya perempuan dan 12 gaya laki-laki, satu rig/material yang sama.
 Konsep ini belum diterapkan ke seluruh karyawan, menunggu persetujuan
 akhir.
+
+Penyempurnaan menyeluruh (21 Des 2026 malam): status publik kini
+diambil dari endpoint terfilter Supabase `kantor_status_publik`
+(baca-saja untuk anon, RLS; field persis status.json) dengan poll
+45 detik, `status.json` repo tetap fallback. Delapan kepala divisi
+memakai karakter glTF skeletal identitas berbeda (gaya rambut,
+warna, kacamata per divisi), fallback `?glb=off` tetap. Awan tepi
+dikecilkan/dijauhkan. Model pria generik live tidak diganti.
