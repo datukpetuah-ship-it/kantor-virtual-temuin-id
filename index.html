@@ -551,7 +551,9 @@ const person=byId[id];if(!person)return;
 new THREE.GLTFLoader().load(GLB_FILES[id],gltf=>{
 const root=THREE.SkeletonUtils.clone(gltf.scene);
 root.traverse(o=>{o.userData.divId=id;
-if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false}});
+if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;
+/* karakter solid: shell rambut/pakaian terbuka wajib dua sisi, jangan tembus pandang */
+[].concat(o.material).forEach(m=>{if(!m)return;m.side=THREE.DoubleSide;m.transparent=false;m.opacity=1;m.depthWrite=true;m.depthTest=true;m.alphaTest=0;m.needsUpdate=true})}});
 const mixer=new THREE.AnimationMixer(root),actions={};
 gltf.animations.forEach(clip=>{actions[clip.name]=mixer.clipAction(clip)});
 if(!actions.idle||!actions.walking||!actions.sitting||!actions.typing){
@@ -565,7 +567,7 @@ console.info('Karakter GLB '+id+' aktif');
 },undefined,err=>console.warn('Karakter GLB '+id+' gagal dimuat, karakter lama dipertahankan',err))})}
 const _catSphereGeo=new THREE.SphereGeometry(1,12,9);
 const _catConeGeo=new THREE.ConeGeometry(1,1,10);
-function _catMat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.95:r,metalness:0})}
+function _catMat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.95:r,metalness:0,side:THREE.DoubleSide})}
 /* gumpalan bulu: bola satuan diskala (rx,ry,rz) — dasar semua lapisan scallop */
 function _catPuff(parent,material,x,y,z,rx,ry,rz,shadow){
   const m=new THREE.Mesh(_catSphereGeo,material);

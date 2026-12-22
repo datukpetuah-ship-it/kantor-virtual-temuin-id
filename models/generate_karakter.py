@@ -854,11 +854,11 @@ def build_gltf(mesh, cfg, atlas_png, atlas_size, embedded_image_uri=None):
 
     mats = [
         {"name": "KainKulit", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
-         "metallicFactor": 0.0, "roughnessFactor": 0.86}},
+         "metallicFactor": 0.0, "roughnessFactor": 0.86}, "doubleSided": True}},
         {"name": "RambutMata", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
-         "metallicFactor": 0.0, "roughnessFactor": 0.62}},
+         "metallicFactor": 0.0, "roughnessFactor": 0.62}, "doubleSided": True}},
         {"name": "Aksesoris", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
-         "metallicFactor": 0.05, "roughnessFactor": 0.55}},
+         "metallicFactor": 0.05, "roughnessFactor": 0.55}, "doubleSided": True}},
     ]
     image = {"mimeType": "image/png", "name": "atlas"}
     if image_view is not None: image["bufferView"] = image_view
