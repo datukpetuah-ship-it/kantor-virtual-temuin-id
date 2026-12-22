@@ -47,6 +47,7 @@ body.fs #announce{display:block;height:27px;margin:0 -14px 9px;background:linear
 #infoPanel .infoLinks:empty{display:none}
 #infoPanel .infoLinks a{display:block;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.1);color:#7dd3fc;text-decoration:none;font-size:13.5px;word-break:break-word}
 #infoPanel .x{position:absolute;top:8px;right:12px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+#infoPanel .privacyNote{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:12px;line-height:1.45;opacity:.82}
 #pills{position:fixed;left:0;right:0;bottom:10px;display:flex;gap:7px;overflow-x:auto;padding:4px 96px;z-index:5;scrollbar-width:none;justify-content:flex-start}
 #pills::-webkit-scrollbar{display:none}
 #pills button{border:0;border-radius:999px;padding:7px 13px;background:rgba(29,58,95,.94);color:#fff;font-size:12.5px;cursor:pointer;white-space:nowrap}
@@ -89,7 +90,7 @@ body.fs #announce{display:block;height:27px;margin:0 -14px 9px;background:linear
 </div>
 <div class="analog" id="anaPan"><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3M22 12l-3-3m3 3-3 3"/></svg></div><div class="cap">Geser</div></div>
 <div class="analog" id="anaRot"><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg></div><div class="cap">Putar</div></div>
-<div class="panel" id="infoPanel" role="dialog" aria-labelledby="infoTitle"><button class="x" id="infoX" aria-label="Tutup info">×</button><h2 id="infoTitle"></h2><div class="infoText" id="infoText"></div><div class="infoLinks" id="infoLinks"></div></div>
+<div class="panel" id="infoPanel" role="dialog" aria-labelledby="infoTitle"><button class="x" id="infoX" aria-label="Tutup info">×</button><h2 id="infoTitle"></h2><div class="infoText" id="infoText"></div><div class="infoLinks" id="infoLinks"></div><div class="privacyNote">Privasi: kunjungan ke kantor publik dicatat anonim untuk statistik (waktu, sumber kunjungan, jenis perangkat, dan interaksi umum), tanpa nama, email, nomor HP, atau lokasi persis.</div></div>
 <div class="panel" id="card"><button class="x" id="cardX">×</button>
 <h2 id="cName"></h2><div class="role" id="cRole"></div>
 <div class="act" id="cAct"></div><div class="meta" id="cMeta"></div></div>
@@ -1254,4 +1255,73 @@ if((window.__kantorFrame=(window.__kantorFrame||0)+1)%30===0)
 window.__kantorStats={glb:people.some(p=>p.gltf),glbCount:people.filter(p=>p.gltf).length,
 calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}}
 drawPres();drawBoard();requestAnimationFrame(loop);
+/* pencatat pengunjung anonim: hanya kantor publik GitHub, Space pribadi tidak dicatat.
+   Data minim, tanpa nama/email/HP/IP mentah/lokasi persis; anon RLS insert-only. */
+(function(){
+if(location.hostname!=='datukpetuah-ship-it.github.io')return;
+const ENDPOINT='https://oqrfaytvgirmzadpwivk.supabase.co/rest/v1/kantor_kunjungan_publik';
+const startedAt=Date.now();
+const randomId=()=>{try{const a=new Uint8Array(16);crypto.getRandomValues(a);
+return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+catch(e){let s='';for(let i=0;i<32;i++)s+='0123456789abcdef'[Math.floor(Math.random()*16)];return s}};
+const validId=v=>/^[a-f0-9]{32}$/.test(v||'');
+let visitorId=null,isReturning=false,sessionId=null;
+try{visitorId=localStorage.getItem('kv_visitor_id');isReturning=validId(visitorId);
+if(!isReturning){visitorId=randomId();localStorage.setItem('kv_visitor_id',visitorId)}}catch(e){visitorId=randomId()}
+try{sessionId=sessionStorage.getItem('kv_session_id');
+if(!validId(sessionId)){sessionId=randomId();sessionStorage.setItem('kv_session_id',sessionId)}}catch(e){sessionId=randomId()}
+const cleanUtm=v=>{v=(v||'').trim();return /^[A-Za-z0-9._-]{1,48}$/.test(v)?v:null};
+const q=new URLSearchParams(location.search);
+let refCat='direct',refHost=null;
+try{if(document.referrer){const h=new URL(document.referrer).hostname.toLowerCase();
+if(h===location.hostname)refCat='internal';
+else{refHost=/^[a-z0-9.-]{1,80}$/.test(h)?h:null;
+refCat=h.includes('google.')?'google':h.includes('instagram.')?'instagram':
+(h.includes('facebook.')||h==='fb.me')?'facebook':
+(h.includes('whatsapp.')||h==='wa.me')?'whatsapp':
+h.includes('tiktok.')?'tiktok':(h.includes('youtube.')||h==='youtu.be')?'youtube':
+(h==='x.com'||h.includes('twitter.'))?'x':(h==='t.me'||h.includes('telegram.'))?'telegram':'other'}}}catch(e){}
+const ua=navigator.userAgent||'';
+const device=/iPad|Tablet/i.test(ua)?'tablet':(/Mobi|Android|iPhone/i.test(ua)?'mobile':'desktop');
+const browser=/SamsungBrowser/i.test(ua)?'samsung':/Edg\//i.test(ua)?'edge':
+/Firefox\//i.test(ua)?'firefox':/Chrome\/|CriOS\//i.test(ua)?'chrome':
+/Safari\//i.test(ua)?'safari':'other';
+const os=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)?'ios':
+/Windows/i.test(ua)?'windows':/Mac OS/i.test(ua)?'macos':/Linux/i.test(ua)?'linux':'other';
+let language=null;try{const l=navigator.language||'';
+if(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(l))language=l}catch(e){}
+let timezone=null;try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+if(/^[A-Za-z0-9_+\-/]{1,64}$/.test(tz))timezone=tz}catch(e){}
+const base={visitor_id:visitorId,session_id:sessionId,is_returning:isReturning,
+referrer_category:refCat,referrer_host:refHost,
+utm_source:cleanUtm(q.get('utm_source')),utm_medium:cleanUtm(q.get('utm_medium')),
+utm_campaign:cleanUtm(q.get('utm_campaign')),device_type:device,browser:browser,os:os,
+screen_w:Math.min(10000,Math.max(200,Math.round(screen.width||innerWidth||0)))||null,
+screen_h:Math.min(10000,Math.max(200,Math.round(screen.height||innerHeight||0)))||null,
+language:language,timezone:timezone,is_test:false};
+const lastSent={};
+function send(eventType,target){
+const now=Date.now(),key=eventType+':'+(target||'');
+if(eventType.startsWith('click')&&lastSent[key]&&now-lastSent[key]<1000)return;
+lastSent[key]=now;
+const payload=Object.assign({},base,{event_type:eventType,target:target||null,
+duration_seconds:(eventType==='heartbeat'||eventType==='leave')?
+Math.min(86400,Math.max(0,Math.round((now-startedAt)/1000))):null});
+try{fetch(ENDPOINT,{method:'POST',keepalive:true,
+headers:{apikey:STATUS_ANON_KEY,Authorization:'Bearer '+STATUS_ANON_KEY,
+'Content-Type':'application/json',Prefer:'return=minimal'},
+body:JSON.stringify(payload)}).catch(()=>{})}catch(e){}}
+send('visit');
+setInterval(()=>{if(document.visibilityState==='visible')send('heartbeat')},30000);
+let left=false;const leave=()=>{if(!left){left=true;send('leave')}};
+addEventListener('pagehide',leave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send('heartbeat')});
+document.getElementById('bInfo').addEventListener('click',()=>send('click_info'));
+document.getElementById('bFull').addEventListener('click',()=>send('click_fullscreen'));
+document.getElementById('pills').addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b||!b.id.startsWith('pill-'))return;
+const id=b.id.slice(5);
+if(['maya','umar','dian','flip','ines','novel','pandir','gita','rizki'].includes(id))
+send('click_division',id)});
+})();
 </script></body></html>
